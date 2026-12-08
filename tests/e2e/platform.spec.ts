@@ -38,6 +38,18 @@ test('robots.txt keeps crawlers out of private areas and points to the sitemap',
   expect(robots).toContain('Sitemap: ')
 })
 
+test('robots.txt keeps crawlers out of the endless login and register redirect variants', async ({
+  request,
+}) => {
+  const robots = await (await request.get('/robots.txt')).text()
+
+  expect([
+    robots.includes('Disallow: /login?'),
+    robots.includes('Disallow: /register?'),
+    robots.includes('Disallow: /login\n'),
+  ]).toEqual([true, true, false])
+})
+
 test('the password reset page, whose URL carries a token, asks not to be indexed', async ({
   page,
 }) => {
