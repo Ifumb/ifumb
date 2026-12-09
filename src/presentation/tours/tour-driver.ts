@@ -3,6 +3,7 @@ import { TOUR_STEPS, type TourId } from './tour-steps'
 import { rememberTour } from './tour-storage'
 import { FOREIGN_TOUR_TARGET, showForeignTourStep } from './tour-foreign-step'
 import { trackTourTarget } from './track-tour-target'
+import { createTargetRevealer, isReachable } from './reveal-tour-target'
 
 function labelPopover(popover: PopoverDOM) {
   popover.closeButton.setAttribute('aria-label', 'Fermer la visite')
@@ -22,10 +23,29 @@ export function startTour(tourId: TourId): () => void {
   const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const cancellation = new AbortController()
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const revealer = createTargetRevealer(document)
   const steps = TOUR_STEPS[tourId]
-    .filter((step) => document.querySelector(step.target) || step.target === FOREIGN_TOUR_TARGET)
+    .filter(
+      (step) =>
+        isReachable(document.querySelector(step.target), document) ||
+        step.target === FOREIGN_TOUR_TARGET,
+    )
     .map(({ target, ...popover }) => ({ element: target, popover }))
   if (!steps.length) return () => {}
+  // reason: sur téléphone, une cible peut dormir dans un panneau replié ; on l'ouvre d'abord, et
+  // une étape dont la cible reste invisible est sautée plutôt que de pointer dans le vide.
+  const show = async (from: number, direction: 1 | -1) => {
+    for (let index = from; index >= 0 && index < steps.length; index += direction) {
+      const target = steps[index]?.element
+      const visible = await revealer.show(target ? document.querySelector(target) : null)
+      if (cancellation.signal.aborted) return
+      if (!visible) continue
+      if (tour.isActive()) tour.moveTo(index)
+      else tour.drive(index)
+      return
+    }
+    if (direction === 1) tour.destroy()
+  }
   const tour = driver({
     animate: !reducedMotion,
     smoothScroll: !reducedMotion,
@@ -42,17 +62,21 @@ export function startTour(tourId: TourId): () => void {
     onNextClick: () => {
       if (tourId === 'tree-cross-tree' && tour.isFirstStep()) {
         void showForeignTourStep(tour, cancellation.signal)
-      } else if (tour.hasNextStep()) tour.moveNext()
-      else tour.destroy()
+      } else void show((tour.getActiveIndex() ?? 0) + 1, 1)
     },
+    onPrevClick: () => void show((tour.getActiveIndex() ?? 0) - 1, -1),
     onDestroyed: () => {
       stopTracking()
       cancellation.abort()
+      revealer.restore()
       rememberTour(tourId)
       if (trigger?.isConnected) trigger.focus({ preventScroll: true })
     },
   })
   const stopTracking = trackTourTarget(tour)
-  tour.drive()
-  return () => tour.destroy()
+  void show(0, 1)
+  return () => {
+    cancellation.abort()
+    tour.destroy()
+  }
 }

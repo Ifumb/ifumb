@@ -66,3 +66,17 @@
 .ifumb-tour-popover .driver-popover-arrow-side-bottom {
   border-top-color: var(--color-tour-border);
 }
+
+/* Fingers need larger targets than a pointer: 44 px on a phone (WCAG 2.5.5, platform guides). */
+@media (max-width: 767px) {
+  .ifumb-tour-popover .driver-popover-title {
+    @apply pr-10;
+  }
+  .ifumb-tour-popover button.driver-popover-next-btn,
+  .ifumb-tour-popover button.driver-popover-prev-btn {
+    @apply min-h-11 min-w-11;
+  }
+  .ifumb-tour-popover button.driver-popover-close-btn {
+    @apply right-1 top-1 flex size-11 items-center justify-center;
+  }
+}

@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { registerThroughUi } from '@tests/e2e/support/accounts'
 import { expect, expectNoAccessibilityViolations, test } from '@tests/e2e/support/fixtures'
 import { seedTree } from '@tests/support/seed-trees'
@@ -180,3 +181,103 @@ test('populated tree uses the three legacy analysis steps', async ({ page }) => 
   await last.getByRole('button', { name: 'Terminer' }).click()
   await expect(page.locator('.driver-overlay')).toHaveCount(0)
 })
+
+const PHONES = [
+  { width: 360, height: 780 },
+  { width: 412, height: 915 },
+] as const
+const MIN_TOUCH_TARGET = 44
+type Size = (typeof PHONES)[number]
+
+/** Walks every step of the open tour and checks it points at something the person can see. */
+async function expectEveryStepOnScreen(page: Page, titles: readonly string[], size: Size) {
+  for (const [index, title] of titles.entries()) {
+    const tour = page.getByRole('dialog', { name: title, exact: true })
+    await expect(tour).toContainText(`Étape ${index + 1} sur ${titles.length}`)
+    const target = page.locator('.driver-active-element')
+    await expect(target).toBeVisible()
+    await expect
+      .poll(async () => {
+        const box = (await target.boundingBox())!
+        const popover = (await tour.boundingBox())!
+        const inside =
+          popover.x >= 0 &&
+          popover.y >= 0 &&
+          popover.x + popover.width <= size.width &&
+          popover.y + popover.height <= size.height
+        const covers = !(
+          popover.x + popover.width <= box.x ||
+          popover.x >= box.x + box.width ||
+          popover.y + popover.height <= box.y ||
+          popover.y >= box.y + box.height
+        )
+        return inside && !covers
+      })
+      .toBe(true)
+    await expect(tour.locator('.driver-popover-arrow')).not.toHaveClass(/driver-popover-arrow-none/)
+    for (const button of await tour.getByRole('button').all()) {
+      const box = (await button.boundingBox())!
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
+    }
+    if (index < titles.length - 1) await tour.getByRole('button', { name: /Suivant/ }).click()
+  }
+}
+
+for (const size of PHONES) {
+  test(`phone tours at ${size.width}px reveal the collapsed graph tools`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize(size)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const owner = await registerThroughUi(page)
+    const empty = await seedTree({
+      ownerEmail: owner.email,
+      name: 'Arbre vide',
+      visibility: 'PRIVATE',
+    })
+    const populated = await seedTree({
+      ownerEmail: owner.email,
+      name: 'Arbre peuplé',
+      visibility: 'PRIVATE',
+    })
+    await seedMember(populated, { firstName: 'Awa' })
+    const tools = page.getByRole('button', { name: 'Outils' })
+
+    await page.goto(`/tree/${empty}`)
+    await expect(page.locator('.react-flow')).toBeVisible()
+    await page.getByRole('button', { name: 'Rejouer la visite guidée' }).click()
+    await expectEveryStepOnScreen(page, ['Ajouter un membre', 'Créer une union', 'Filtres'], size)
+    await expect(tools).toHaveAttribute('aria-expanded', 'true')
+    await page
+      .getByRole('dialog', { name: 'Filtres', exact: true })
+      .getByRole('button', { name: /Retour/ })
+      .click()
+    await expect(page.getByRole('dialog', { name: 'Créer une union' })).toBeVisible()
+    await expect(tools).toHaveAttribute('aria-expanded', 'false')
+    await page
+      .getByRole('dialog', { name: 'Créer une union' })
+      .getByRole('button', { name: /Suivant/ })
+      .click()
+    await expect(tools).toHaveAttribute('aria-expanded', 'true')
+    await page
+      .getByRole('dialog', { name: 'Filtres', exact: true })
+      .getByRole('button', { name: 'Terminer' })
+      .click()
+    await expect(page.locator('.driver-overlay')).toHaveCount(0)
+    await expect(tools).toHaveAttribute('aria-expanded', 'false')
+
+    await page.goto(`/tree/${populated}`)
+    await expect(page.locator('.react-flow')).toBeVisible()
+    const trigger = page.getByRole('button', { name: 'Rejouer la visite guidée' })
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    const titles = ['Chemin relationnel', 'Ancêtres communs', 'Connexions inter-arbres']
+    await expectEveryStepOnScreen(page, titles, size)
+    await expectNoAccessibilityViolations(page)
+    await captureUiReference(page, info, { name: `tour-phone-${size.width}-connections.png` })
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.driver-overlay')).toHaveCount(0)
+    await expect(tools).toHaveAttribute('aria-expanded', 'false')
+    await expect(trigger).toBeFocused()
+  })
+}
