@@ -19,12 +19,14 @@ export async function generateMetadata({ params }: MemberPageProps): Promise<Met
     const title = NOT_FOUND_KINDS.has(result.error.kind) ? 'Fiche introuvable' : 'Arbre privé'
     return { title, robots: { index: false } }
   }
-  const { member, tree } = result.value
+  const { member, tree, visibilityMask } = result.value
   const culture = [member.tribe, member.ethnicity].filter(Boolean).join(', ')
   return {
     title: toMemberProfileViewModel(result.value).name,
     description: `Fiche généalogique dans l’arbre ${tree.name}${culture ? ` — ${culture}` : ''}.`,
-    robots: { index: tree.isPublic },
+    alternates: { canonical: `/tree/${tree.id}/member/${memberId}` },
+    // A masked profile shows little to visitors and its family asked for discretion: not indexed.
+    robots: { index: tree.isPublic && visibilityMask === 'STANDARD' },
   }
 }
 

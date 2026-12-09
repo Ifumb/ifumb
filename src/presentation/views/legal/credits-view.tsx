@@ -71,8 +71,9 @@ export function CreditsView() {
       <Section title="Polices, icônes, images">
         <p>
           Icônes : lucide-react (ISC). Police éditoriale des titres : Georgia / Times New Roman —
-          polices système, aucune distribution. Aucun autre média sous licence Creative Commons
-          identifié dans le dépôt.
+          polices système, aucune distribution. Images de partage et icônes de l’application :
+          Source Serif 4 (Adobe, SIL Open Font License 1.1), via @fontsource/source-serif-4. Aucun
+          autre média sous licence Creative Commons identifié dans le dépôt.
         </p>
       </Section>
 

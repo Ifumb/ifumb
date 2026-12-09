@@ -11,3 +11,8 @@ const LOCAL_APP_URL = 'http://localhost:3000'
 export function appBaseUrl(): URL {
   return new URL(process.env.APP_URL ?? LOCAL_APP_URL)
 }
+
+/** The address as people write it, without the `www.` prefix, for share cards. */
+export function appDisplayHost(): string {
+  return appBaseUrl().host.replace(/^www\./, '')
+}

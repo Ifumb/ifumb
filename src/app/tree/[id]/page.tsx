@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import { loadTreeOverview } from '@/app/tree/[id]/load-tree-overview'
 import { TreeWorkspacePage, type TreeWorkspacePageProps } from '@/app/tree/[id]/tree-workspace-page'
+import { treeDescription } from '@/presentation/seo/tree-description'
 
 type TreePageProps = TreeWorkspacePageProps
-
-const DEFAULT_DESCRIPTION = 'Un arbre généalogique partagé sur IFUMB.'
 
 export async function generateMetadata({ params }: TreePageProps): Promise<Metadata> {
   const { result } = await loadTreeOverview((await params).id)
@@ -16,7 +15,8 @@ export async function generateMetadata({ params }: TreePageProps): Promise<Metad
   const tree = result.value
   return {
     title: tree.name,
-    description: tree.description ?? DEFAULT_DESCRIPTION,
+    description: treeDescription(tree),
+    alternates: { canonical: `/tree/${tree.id}` },
     robots: { index: tree.visibility === 'PUBLIC' },
   }
 }

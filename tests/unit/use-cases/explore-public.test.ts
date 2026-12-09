@@ -3,6 +3,8 @@ import {
   ExplorePublicTreesUseCase,
   PUBLIC_TREES_PAGE_SIZE,
 } from '@/core/use-cases/explore-public-trees'
+import { GetPublicTreeSummaryUseCase } from '@/core/use-cases/get-public-tree-summary'
+import { ListIndexablePublicTreesUseCase } from '@/core/use-cases/list-indexable-public-trees'
 import { SearchPublicMembersUseCase } from '@/core/use-cases/search-public-members'
 import { InMemoryPublicMemberDirectory } from '@/infrastructure/persistence/in-memory/in-memory-public-member-directory'
 import { InMemoryPublicTreeCatalog } from '@/infrastructure/persistence/in-memory/in-memory-public-tree-catalog'
@@ -90,5 +92,33 @@ describe('SearchPublicMembersUseCase', () => {
       'fouta',
       ['mbr_moussa'],
     ])
+  })
+})
+
+describe('GetPublicTreeSummaryUseCase', () => {
+  it('returns the public tree, or null for any other id', async () => {
+    const catalog = new InMemoryPublicTreeCatalog()
+    catalog.seed([aPublicTree({ id: 'tree_open' })])
+    const summary = new GetPublicTreeSummaryUseCase({ catalog })
+
+    const [found, missing] = await Promise.all([
+      summary.execute('tree_open'),
+      summary.execute('tree_private'),
+    ])
+
+    expect([found?.id, missing]).toEqual(['tree_open', null])
+  })
+})
+
+describe('ListIndexablePublicTreesUseCase', () => {
+  it('returns the public trees and members the catalog offers for indexing', async () => {
+    const catalog = new InMemoryPublicTreeCatalog()
+    const changed = new Date('2026-12-01')
+    const trees = [
+      { id: 'tree_open', updatedAt: changed, members: [{ id: 'mbr_awa', updatedAt: changed }] },
+    ]
+    catalog.seedIndexableTrees(trees)
+
+    expect(await new ListIndexablePublicTreesUseCase({ catalog }).execute()).toEqual(trees)
   })
 })

@@ -26,7 +26,11 @@ test('pages are served with the security headers', async ({ request }) => {
 test('the sitemap lists public entry points and no signed-in area', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text()
 
-  expect([sitemap.includes('/register'), sitemap.includes('/dashboard')]).toEqual([true, false])
+  expect([
+    sitemap.includes('/explore</loc>'),
+    sitemap.includes('/register'),
+    sitemap.includes('/dashboard'),
+  ]).toEqual([true, false, false])
 })
 
 test('robots.txt keeps crawlers out of private areas and points to the sitemap', async ({

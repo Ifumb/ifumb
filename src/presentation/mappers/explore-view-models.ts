@@ -68,14 +68,15 @@ function treeStatus(total: number, hasCriteria: boolean): string {
     : 'Aucun arbre public disponible pour l’instant.'
 }
 
-function toPublicTreeCard(tree: PublicTreeSummary): PublicTreeCardViewModel {
+export function toPublicTreeCard(tree: PublicTreeSummary): PublicTreeCardViewModel {
   const owner = [tree.owner.firstName, tree.owner.lastName].filter(Boolean).join(' ')
   return {
     id: tree.id,
     href: `/tree/${tree.id}`,
     name: tree.name,
     byline: `par ${owner} · ${memberCountLabel(tree.memberCount)}`,
-    description: tree.description,
+    // Trees carried over from the legacy app may hold an empty description rather than none.
+    description: tree.description?.trim() || null,
     tags: [...tree.ethnicities, ...tree.tribes].slice(0, MAX_TREE_TAGS),
   }
 }

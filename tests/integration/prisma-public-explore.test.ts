@@ -134,6 +134,41 @@ describe('PrismaPublicTreeCatalog', () => {
   })
 })
 
+describe('PrismaPublicTreeCatalog share and sitemap reads', () => {
+  it('finds a public tree by id and nothing for a private, shared, archived or unknown one', async () => {
+    await createTree({ id: 'open', members: [{ tribe: 'Fang' }] })
+    await createTree({ id: 'closed', visibility: 'PRIVATE' })
+    await createTree({ id: 'shared', visibility: 'SHARED' })
+    await createTree({ id: 'gone', archived: true })
+
+    const found = await Promise.all(
+      ['open', 'closed', 'shared', 'gone', 'missing'].map((id) => catalog.findPublicTree(id)),
+    )
+
+    expect(found.map((tree) => tree && [tree.id, tree.memberCount, tree.tribes])).toEqual([
+      ['open', 1, ['Fang']],
+      null,
+      null,
+      null,
+      null,
+    ])
+  })
+
+  it('lists public trees with their unmasked members, most recently changed first', async () => {
+    await createTree({ id: 'first', members: [{}, { visibilityMask: 'MASKED' }] })
+    await createTree({ id: 'hidden', visibility: 'PRIVATE', members: [{}] })
+    await createTree({ id: 'second' })
+    await prisma.tree.update({ where: { id: 'second' }, data: { name: 'Famille changée' } })
+
+    const trees = await catalog.indexableTrees()
+
+    expect(trees.map((tree) => [tree.id, ids(tree.members)])).toEqual([
+      ['second', []],
+      ['first', ['first_m0']],
+    ])
+  })
+})
+
 describe('PrismaPublicMemberDirectory', () => {
   it.each([
     ['firstName', 'Fatoumata'],

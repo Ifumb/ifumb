@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next'
 import { memberPhotoSource } from './src/infrastructure/config/member-photos'
+import { SHARE_FONT_DIRECTORY } from './src/infrastructure/share/share-font-files'
 
 const isDevelopment = process.env.NODE_ENV === 'development'
 
@@ -47,10 +48,19 @@ const nextConfig: NextConfig = {
     // A member photo may weigh 5 MB; the form around it adds a few kilobytes (ADR 0007).
     serverActions: { bodySizeLimit: '6mb' },
   },
+  // The share card of a public tree is drawn on request and reads its font from node_modules,
+  // which file tracing cannot see through `readFile`: the files are listed for that route.
+  outputFileTracingIncludes: {
+    '/tree/**/opengraph-image**': [`./${SHARE_FONT_DIRECTORY}/*-latin-{400,600}-*.woff`],
+  },
   images: {
     remotePatterns: memberPhotos
       ? [new URL(`${memberPhotos.origin}${memberPhotos.pathPrefix}**`)]
       : [],
+  },
+  // Some browsers and crawlers ask for /favicon.ico without reading the page's icon links.
+  async rewrites() {
+    return [{ source: '/favicon.ico', destination: '/icon/small' }]
   },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }]

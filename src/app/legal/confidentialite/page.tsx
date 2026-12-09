@@ -4,6 +4,7 @@ import { PrivacyPolicyView } from '@/presentation/views/legal/privacy-policy-vie
 export const metadata: Metadata = {
   title: 'Politique de confidentialité',
   description: 'Quelles données IFUMB traite, pourquoi, et comment exercer vos droits.',
+  alternates: { canonical: '/legal/confidentialite' },
 }
 
 export default function PrivacyPolicyPage() {

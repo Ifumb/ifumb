@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
 import { currentUserOrNull } from '@/infrastructure/auth/current-user'
+import { appBaseUrl } from '@/infrastructure/config/app-url'
+import { StructuredData } from '@/presentation/components/seo/structured-data'
+import { siteStructuredData } from '@/presentation/seo/site-structured-data'
 import { LandingFeaturesView } from '@/presentation/views/landing/landing-features-view'
 import { LandingFooterView } from '@/presentation/views/landing/landing-footer-view'
 import { LandingHeroView } from '@/presentation/views/landing/landing-hero-view'
@@ -20,6 +23,7 @@ export default async function HomePage() {
   const user = await currentUserOrNull()
   return (
     <div className="landing">
+      <StructuredData data={siteStructuredData(appBaseUrl())} />
       <LandingHeaderView signedIn={!!user} />
       <LandingHeroView signedIn={!!user} />
       <LandingFeaturesView />

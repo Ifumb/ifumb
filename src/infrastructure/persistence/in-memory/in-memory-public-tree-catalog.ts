@@ -2,6 +2,7 @@ import 'server-only'
 import { pageOf, type Page } from '@/core/shared/page'
 import type { PageRequest } from '@/core/shared/value-objects/page-request'
 import type {
+  IndexablePublicTree,
   PublicTreeCriteria,
   PublicTreeSummary,
   RawCulturalValues,
@@ -12,6 +13,7 @@ import type { PublicTreeCatalog } from '@/core/use-cases/ports/public-tree-catal
 export class InMemoryPublicTreeCatalog implements PublicTreeCatalog {
   private trees: readonly PublicTreeSummary[] = []
   private values: RawCulturalValues = { tribes: [], ethnicities: [] }
+  private indexable: readonly IndexablePublicTree[] = []
   lastCriteria: PublicTreeCriteria | null = null
 
   seed(trees: readonly PublicTreeSummary[]): void {
@@ -22,6 +24,10 @@ export class InMemoryPublicTreeCatalog implements PublicTreeCatalog {
     this.values = values
   }
 
+  seedIndexableTrees(trees: readonly IndexablePublicTree[]): void {
+    this.indexable = trees
+  }
+
   async search(criteria: PublicTreeCriteria, page: PageRequest): Promise<Page<PublicTreeSummary>> {
     this.lastCriteria = criteria
     const matching = this.trees.filter((tree) => matches(tree, criteria))
@@ -30,6 +36,14 @@ export class InMemoryPublicTreeCatalog implements PublicTreeCatalog {
 
   async culturalValues(): Promise<RawCulturalValues> {
     return this.values
+  }
+
+  async findPublicTree(treeId: string): Promise<PublicTreeSummary | null> {
+    return this.trees.find((tree) => tree.id === treeId) ?? null
+  }
+
+  async indexableTrees(): Promise<readonly IndexablePublicTree[]> {
+    return this.indexable
   }
 }
 

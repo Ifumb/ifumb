@@ -45,3 +45,14 @@ export type PublicMemberSummary = {
   readonly originRegion: string | null
   readonly tree: { readonly id: string; readonly name: string }
 }
+
+/** A page a search engine may index, with the date its content last changed. */
+export type IndexablePage = {
+  readonly id: string
+  readonly updatedAt: Date
+}
+
+/** A public tree and the members whose profile is not masked, for the sitemap. */
+export type IndexablePublicTree = IndexablePage & {
+  readonly members: readonly IndexablePage[]
+}

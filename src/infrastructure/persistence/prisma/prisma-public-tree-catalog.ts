@@ -2,6 +2,7 @@ import 'server-only'
 import { pageOf, type Page } from '@/core/shared/page'
 import type { PageRequest } from '@/core/shared/value-objects/page-request'
 import type {
+  IndexablePublicTree,
   PublicTreeCriteria,
   PublicTreeSummary,
   RawCulturalValues,
@@ -41,6 +42,30 @@ export class PrismaPublicTreeCatalog implements PublicTreeCatalog {
       distinct: ['tribe', 'ethnicity'],
     })
     return { tribes: rows.map((row) => row.tribe), ethnicities: rows.map((row) => row.ethnicity) }
+  }
+
+  async findPublicTree(treeId: string): Promise<PublicTreeSummary | null> {
+    const row = await this.db.tree.findFirst({
+      where: { AND: [PUBLIC_TREE, { id: treeId }] },
+      include: PUBLIC_TREE_ROW_INCLUDE,
+    })
+    return row ? toPublicTreeSummary(row) : null
+  }
+
+  async indexableTrees(): Promise<readonly IndexablePublicTree[]> {
+    return this.db.tree.findMany({
+      where: PUBLIC_TREE,
+      orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+      select: {
+        id: true,
+        updatedAt: true,
+        members: {
+          where: { visibilityMask: 'STANDARD' },
+          orderBy: { id: 'asc' },
+          select: { id: true, updatedAt: true },
+        },
+      },
+    })
   }
 }
 

@@ -16,6 +16,8 @@ import { CreateMemberUseCase } from '@/core/use-cases/create-member'
 import { CreateTreeUseCase } from '@/core/use-cases/create-tree'
 import { DeleteMemberUseCase } from '@/core/use-cases/delete-member'
 import { ExplorePublicTreesUseCase } from '@/core/use-cases/explore-public-trees'
+import { GetPublicTreeSummaryUseCase } from '@/core/use-cases/get-public-tree-summary'
+import { ListIndexablePublicTreesUseCase } from '@/core/use-cases/list-indexable-public-trees'
 import { FindCommonAncestorsUseCase } from '@/core/use-cases/find-common-ancestors'
 import { FindKinshipUseCase } from '@/core/use-cases/find-kinship'
 import { GetFamilyGraphUseCase } from '@/core/use-cases/get-family-graph'
@@ -41,8 +43,14 @@ import {
   contactRequestUseCases,
   type ContactRequestWriteDeps,
 } from '@/infrastructure/di/contact-request-use-cases'
-import { crossTreeUseCases, type CrossTreeWriteDeps } from '@/infrastructure/di/cross-tree-use-cases'
-import { invitationUseCases, type InvitationWriteDeps } from '@/infrastructure/di/invitation-use-cases'
+import {
+  crossTreeUseCases,
+  type CrossTreeWriteDeps,
+} from '@/infrastructure/di/cross-tree-use-cases'
+import {
+  invitationUseCases,
+  type InvitationWriteDeps,
+} from '@/infrastructure/di/invitation-use-cases'
 import { configuredPhotoStorage, photoUseCases } from '@/infrastructure/di/photo-use-cases'
 import { SharpPhotoProcessor } from '@/infrastructure/images/sharp-photo-processor'
 import { unionUseCases, type TreeContentWriteDeps } from '@/infrastructure/di/union-use-cases'
@@ -89,6 +97,7 @@ type RateLimiters = Readonly<Record<RateLimitPolicyName, RateLimiter>>
 
 const users = lazy(() => new PrismaUserRepository(getPrismaClient()))
 const trees = lazy(() => new PrismaTreeReader(getPrismaClient()))
+const publicTreeCatalog = lazy(() => new PrismaPublicTreeCatalog(getPrismaClient()))
 const families = lazy(
   () => new RequestScopedFamilyReader(new PrismaFamilyReader(getPrismaClient())),
 )
@@ -99,9 +108,7 @@ const discoverableMemberDirectory = lazy(
   () => new PrismaDiscoverableMemberDirectory(getPrismaClient()),
 )
 const contactRequestReader = lazy(() => new PrismaContactRequestReader(getPrismaClient()))
-const crossTreeSuggestionReader = lazy(
-  () => new PrismaCrossTreeSuggestionReader(getPrismaClient()),
-)
+const crossTreeSuggestionReader = lazy(() => new PrismaCrossTreeSuggestionReader(getPrismaClient()))
 const connectionRequestReader = lazy(() => new PrismaConnectionRequestReader(getPrismaClient()))
 // reason: standalone, never through the unit of work — the lazy expiry sweep is not a business
 // write and does not belong in that transaction (see `ports/unit-of-work.ts`).
@@ -186,7 +193,9 @@ function buildRateLimiters(): RateLimiters {
   const redis = configuredUpstashRedis()
   const entries = Object.entries(RATE_LIMIT_POLICIES).map(([name, policy]) => [
     name,
-    redis ? new UpstashRateLimiter(policy, redis) : new InMemoryRateLimiter({ ...policy, clock: clock() }),
+    redis
+      ? new UpstashRateLimiter(policy, redis)
+      : new InMemoryRateLimiter({ ...policy, clock: clock() }),
   ])
   return Object.fromEntries(entries) as RateLimiters
 }
@@ -304,9 +313,12 @@ export const container = {
         auditLog: new PrismaAuditLogReader(getPrismaClient()),
       }),
   ),
-  exploreTrees: lazy(
-    () =>
-      new ExplorePublicTreesUseCase({ catalog: new PrismaPublicTreeCatalog(getPrismaClient()) }),
+  exploreTrees: lazy(() => new ExplorePublicTreesUseCase({ catalog: publicTreeCatalog() })),
+  getPublicTreeSummary: lazy(
+    () => new GetPublicTreeSummaryUseCase({ catalog: publicTreeCatalog() }),
+  ),
+  listIndexablePublicTrees: lazy(
+    () => new ListIndexablePublicTreesUseCase({ catalog: publicTreeCatalog() }),
   ),
   searchMembers: lazy(
     () =>
