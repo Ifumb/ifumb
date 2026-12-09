@@ -3,7 +3,10 @@ import { notFound } from 'next/navigation'
 import { loadTreeOverview } from '@/app/tree/[id]/load-tree-overview'
 import { loadGraphView } from '@/app/tree/[id]/graph/load-graph-view'
 import { GraphViewContent } from '@/app/tree/[id]/graph/graph-view-content'
+import { appBaseUrl } from '@/infrastructure/config/app-url'
 import { container } from '@/infrastructure/di/container'
+import { StructuredData } from '@/presentation/components/seo/structured-data'
+import { breadcrumbStructuredData } from '@/presentation/seo/breadcrumb-structured-data'
 import { toTreeViewModel } from '@/presentation/mappers/tree-view-models'
 import { toMemberListItem } from '@/presentation/mappers/member-view-models'
 import { parseGraphView } from '@/presentation/schemas/graph-view-schema'
@@ -53,7 +56,16 @@ export async function TreeWorkspacePage({ params, searchParams }: TreeWorkspaceP
   const canManageConnections = tree.suggestionsHref !== null
   return (
     <section className="tree-workspace" aria-labelledby="tree-title">
-      <TreeWorkspaceHeader tree={tree} signedIn={signedIn} {...counters} />
+      {result.value.visibility === 'PUBLIC' && (
+        <StructuredData
+          data={breadcrumbStructuredData(
+            [tree.section],
+            { label: tree.name, path: tree.href },
+            appBaseUrl(),
+          )}
+        />
+      )}
+      <TreeWorkspaceHeader tree={tree} {...counters} />
       <div className="tree-body">
         <details className="tree-sidebar" open={!!query.q}>
           <summary aria-label="Voir les membres" title="Voir les membres">

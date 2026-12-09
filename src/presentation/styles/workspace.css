@@ -8,6 +8,9 @@
   .tree-header a {
     @apply no-underline;
   }
+  .tree-header .breadcrumbs {
+    @apply flex-1;
+  }
   .tree-header-action {
     @apply inline-flex min-h-7 items-center gap-1 rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 hover:text-brand;
   }
@@ -128,8 +131,8 @@
     @apply rounded-xl;
   }
   @media (max-width: 767px) {
-    .tree-header h1 {
-      flex-basis: calc(100% - 3.5rem);
+    .tree-header .breadcrumbs {
+      flex-basis: 100%;
     }
     .tree-sidebar[open] {
       @apply absolute inset-y-0 left-0 z-30 w-64 shadow-xl;

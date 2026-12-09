@@ -104,4 +104,22 @@
   .explore-tabs a[aria-current='page'] {
     @apply border-brand text-brand;
   }
+  .breadcrumbs {
+    @apply min-w-0;
+  }
+  .breadcrumbs ol {
+    @apply flex min-w-0 items-center gap-2;
+  }
+  .breadcrumbs li {
+    @apply flex min-w-0 items-center gap-2;
+  }
+  .breadcrumbs a {
+    @apply flex min-h-6 min-w-6 shrink-0 items-center gap-1 text-sm text-gray-500 no-underline hover:text-brand;
+  }
+  .breadcrumbs-separator {
+    @apply text-gray-300;
+  }
+  .breadcrumbs-current {
+    @apply min-w-0 flex-1 truncate text-sm font-semibold text-gray-800;
+  }
 }

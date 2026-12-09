@@ -1,6 +1,7 @@
 import { canContribute, canManage } from '@/core/entities/tree'
 import type { TreeSummary } from '@/core/use-cases/tree-summary'
 import { memberCountLabel, ROLE_LABELS, VISIBILITY_LABELS } from '@/presentation/labels/tree-labels'
+import { treeSection, type Crumb } from '@/presentation/navigation/breadcrumbs'
 
 /** Display-ready tree: views receive only this, never a use-case type. */
 export type TreeViewModel = {
@@ -12,6 +13,8 @@ export type TreeViewModel = {
   readonly memberCountLabel: string
   readonly visibilityLabel: string
   readonly roleLabel: string
+  /** Where the tree sits for this reader: "Mes arbres" or "Explorer". */
+  readonly section: Crumb
   /** The tree's history, for its contributors only. */
   readonly historyHref: `/tree/${string}/history` | null
   /** The tree's settings, for its owner only. */
@@ -39,6 +42,7 @@ export function toTreeViewModel(summary: TreeSummary): TreeViewModel {
     memberCountLabel: memberCountLabel(summary.memberCount),
     visibilityLabel: VISIBILITY_LABELS[summary.visibility],
     roleLabel: ROLE_LABELS[summary.role],
+    section: treeSection(summary),
     historyHref: canContribute(summary.role) ? `/tree/${summary.id}/history` : null,
     settingsHref: canManage(summary.role) ? `/tree/${summary.id}/settings` : null,
     newMemberHref: canContribute(summary.role) ? `/tree/${summary.id}/members/new` : null,

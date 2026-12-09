@@ -12,6 +12,16 @@ export type TreeSummary = {
   readonly ownerName: PersonName
   readonly memberCount: number
   readonly updatedAt: Date
+  /** Owned or joined through an invitation: the tree is among the reader's own trees. */
+  readonly inViewerTrees: boolean
+}
+
+/**
+ * Whether the reader owns the tree or joined it through an invitation, rather than reading it only
+ * because it is public — a public tree gives its other readers the same `VIEWER` role.
+ */
+export function isInViewerTrees(listing: TreeListing, role: TreeRole): boolean {
+  return role === 'OWNER' || listing.invitationRole !== undefined
 }
 
 export function toTreeSummary(listing: TreeListing, role: TreeRole): TreeSummary {
@@ -25,5 +35,6 @@ export function toTreeSummary(listing: TreeListing, role: TreeRole): TreeSummary
     ownerName: listing.ownerName,
     memberCount: listing.memberCount,
     updatedAt: tree.updatedAt,
+    inViewerTrees: isInViewerTrees(listing, role),
   }
 }

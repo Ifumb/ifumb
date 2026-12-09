@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { TreeSummary } from '@/core/use-cases/tree-summary'
 import { memberCountLabel } from '@/presentation/labels/tree-labels'
 import { toTreeViewModel } from '@/presentation/mappers/tree-view-models'
+import { MY_TREES_CRUMB } from '@/presentation/navigation/breadcrumbs'
 
 const summary: TreeSummary = {
   id: 'tree_diallo',
@@ -12,6 +13,7 @@ const summary: TreeSummary = {
   ownerName: { firstName: 'Awa', lastName: 'Diallo' },
   memberCount: 3,
   updatedAt: new Date('2026-02-01T00:00:00Z'),
+  inViewerTrees: true,
 }
 
 describe('tree view models', () => {
@@ -33,6 +35,7 @@ describe('tree view models', () => {
       memberCountLabel: '3 membres',
       visibilityLabel: 'Partagé',
       roleLabel: 'Éditeur',
+      section: MY_TREES_CRUMB,
       historyHref: '/tree/tree_diallo/history',
       settingsHref: null,
       newMemberHref: '/tree/tree_diallo/members/new',

@@ -20,13 +20,20 @@ import {
   type TreeReadError,
   type TreeReadInput,
 } from '@/core/use-cases/tree-read-access'
+import { isInViewerTrees } from '@/core/use-cases/tree-summary'
 
 export type GetMemberProfileInput = TreeReadInput & { readonly memberId: string }
 
 export type GetMemberProfileError = TreeReadError | { readonly kind: 'MEMBER_NOT_FOUND' }
 
 export type MemberProfile = {
-  readonly tree: { readonly id: string; readonly name: string; readonly isPublic: boolean }
+  readonly tree: {
+    readonly id: string
+    readonly name: string
+    readonly isPublic: boolean
+    /** Owned or joined through an invitation: the tree is among the reader's own trees. */
+    readonly inViewerTrees: boolean
+  }
   readonly member: MemberDetails
   readonly parentUnions: readonly ParentUnionView[]
   readonly partnerUnions: readonly PartnerUnionView[]
@@ -69,12 +76,17 @@ export class GetMemberProfileUseCase {
     const member = family.findMember(memberId)
     if (!member) return err({ kind: 'MEMBER_NOT_FOUND' })
 
-    const isCollaborator = role === 'OWNER' || listing.invitationRole !== undefined
+    const isCollaborator = isInViewerTrees(listing, role)
     const masked = !isCollaborator && member.visibilityMask === 'MASKED'
     const permissions = permissionsOf(role, member, input.viewerId)
 
     return ok({
-      tree: { id: tree.id.value, name: tree.name, isPublic: tree.visibility === 'PUBLIC' },
+      tree: {
+        id: tree.id.value,
+        name: tree.name,
+        isPublic: tree.visibility === 'PUBLIC',
+        inViewerTrees: isCollaborator,
+      },
       member: toMemberDetails(member, masked),
       parentUnions: family.parentUnionsOf(memberId).map(toParentUnionView),
       partnerUnions: family.partnerUnionsOf(memberId).map(toPartnerUnionView),

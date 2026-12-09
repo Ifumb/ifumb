@@ -122,7 +122,10 @@ describe('GetMemberProfileUseCase masking a public tree for non-collaborators', 
   }
 
   it('withholds dates, places, photo and biography from an anonymous public visitor', async () => {
-    const result = await worldWithMaskedMember().execute({ treeId: 'tree_diallo', memberId: 'mbr_awa' })
+    const result = await worldWithMaskedMember().execute({
+      treeId: 'tree_diallo',
+      memberId: 'mbr_awa',
+    })
 
     expect(result.ok && result.value.member).toMatchObject({
       tribe: 'Peul',
@@ -143,6 +146,21 @@ describe('GetMemberProfileUseCase masking a public tree for non-collaborators', 
     expect(result.ok && result.value.member.birthPlace).toBeNull()
   })
 
+  it.each([
+    [OWNER_ID, true],
+    [EDITOR_ID, true],
+    [STRANGER_ID, false],
+    [undefined, false],
+  ])('places the tree among the own trees of %s: %s', async (viewerId, inViewerTrees) => {
+    const result = await worldWithMaskedMember().execute({
+      treeId: 'tree_diallo',
+      memberId: 'mbr_awa',
+      viewerId,
+    })
+
+    expect(result.ok && result.value.tree.inViewerTrees).toBe(inViewerTrees)
+  })
+
   it('keeps every fact visible to an invited collaborator, even one with the VIEWER role', async () => {
     const result = await worldWithMaskedMember().execute({
       treeId: 'tree_diallo',
@@ -160,8 +178,9 @@ describe('GetMemberProfileUseCase masking a public tree for non-collaborators', 
       viewerId: OWNER_ID,
     })
 
-    expect([result.ok && result.value.member.birthPlace, result.ok && result.value.canMask]).toEqual(
-      ['Conakry', true],
-    )
+    expect([
+      result.ok && result.value.member.birthPlace,
+      result.ok && result.value.canMask,
+    ]).toEqual(['Conakry', true])
   })
 })

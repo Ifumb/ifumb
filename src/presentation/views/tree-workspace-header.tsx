@@ -1,3 +1,4 @@
+import { Breadcrumbs } from '@/presentation/components/navigation/breadcrumbs'
 import { CopyTreeLink } from '@/presentation/components/navigation/copy-tree-link'
 import Link from 'next/link'
 import type { Route } from 'next'
@@ -9,29 +10,19 @@ type TreeProps = Readonly<{ tree: TreeViewModel }>
 // reason: le header regroupe les liens autorisés, leurs contrôles réels restent dans les use cases.
 export function TreeWorkspaceHeader({
   tree,
-  signedIn,
   pendingCount,
   connectionCount,
-}: TreeProps & Readonly<{ signedIn: boolean; pendingCount: number; connectionCount: number }>) {
+}: TreeProps & Readonly<{ pendingCount: number; connectionCount: number }>) {
   return (
     <header className="tree-header">
-      <Link
-        href={signedIn ? '/dashboard' : '/'}
-        aria-label={signedIn ? 'Mes arbres' : 'Accueil'}
-        className="flex min-h-6 min-w-6 items-center gap-1 text-sm text-gray-500"
-      >
-        <Icon name="back" />
-        <span className="hidden sm:inline">{signedIn ? 'Mes arbres' : 'Accueil'}</span>
-      </Link>
-      <span className="text-gray-300" aria-hidden="true">
-        /
-      </span>
-      <h1
-        id="tree-title"
-        className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-800 sm:text-base"
-      >
-        {tree.name}
-      </h1>
+      <Breadcrumbs
+        trail={[tree.section]}
+        current={
+          <h1 id="tree-title" className="truncate text-sm font-semibold text-gray-800 sm:text-base">
+            {tree.name}
+          </h1>
+        }
+      />
       {tree.settingsHref && (
         <TreeAction
           href={tree.settingsHref}

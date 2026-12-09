@@ -2,7 +2,10 @@ import { loadTreeOverview } from '@/app/tree/[id]/load-tree-overview'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { loadMemberProfile } from '@/app/tree/[id]/member/[memberId]/load-member-profile'
+import { appBaseUrl } from '@/infrastructure/config/app-url'
 import { configuredMemberPhotoSource } from '@/infrastructure/config/member-photos'
+import { StructuredData } from '@/presentation/components/seo/structured-data'
+import { breadcrumbStructuredData } from '@/presentation/seo/breadcrumb-structured-data'
 import { toMemberProfileViewModel } from '@/presentation/mappers/member-view-models'
 import { MemberProfileView } from '@/presentation/views/member-profile-view'
 import { PrivateTreeView } from '@/presentation/views/private-tree-view'
@@ -41,7 +44,22 @@ export default async function MemberPage({ params }: MemberPageProps) {
       configuredMemberPhotoSource(),
       tree.result.ok ? tree.result.value.role : 'VIEWER',
     )
-    return <MemberProfileView profile={profile} />
+    const { tree: place, visibilityMask } = result.value
+    const indexable = place.isPublic && visibilityMask === 'STANDARD'
+    return (
+      <>
+        {indexable && (
+          <StructuredData
+            data={breadcrumbStructuredData(
+              profile.trail,
+              { label: profile.name, path: `/tree/${id}/member/${memberId}` },
+              appBaseUrl(),
+            )}
+          />
+        )}
+        <MemberProfileView profile={profile} />
+      </>
+    )
   }
   if (NOT_FOUND_KINDS.has(result.error.kind)) notFound()
   return <PrivateTreeView signedIn={signedIn} />

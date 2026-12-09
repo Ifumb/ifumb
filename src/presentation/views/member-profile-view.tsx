@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { claimMemberAction } from '@/app/actions/claim-actions'
 import { toggleMemberDiscoverableAction } from '@/app/actions/discoverable-actions'
 import { setMemberVisibilityMaskAction } from '@/app/actions/visibility-mask-actions'
+import { Breadcrumbs } from '@/presentation/components/navigation/breadcrumbs'
 import { ClaimMemberForm } from '@/presentation/components/forms/claim-member-form'
 import { DiscoverableToggleForm } from '@/presentation/components/forms/discoverable-toggle-form'
 import { VisibilityMaskToggleForm } from '@/presentation/components/forms/visibility-mask-toggle-form'
@@ -49,9 +50,7 @@ export function MemberProfileView({ profile }: ProfileProps) {
 function ProfileHeader({ profile }: ProfileProps) {
   return (
     <header className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-      <p>
-        <Link href={profile.tree.href}>Retour à {profile.tree.name}</Link>
-      </p>
+      <Breadcrumbs trail={profile.trail} current={profile.name} />
       <div className="flex flex-wrap items-center gap-4">
         <MemberPortrait portrait={profile.portrait} size="md" priority />
         <h1 id="member-title" className="text-xl font-bold sm:text-2xl">

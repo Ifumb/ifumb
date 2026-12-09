@@ -18,6 +18,7 @@ import {
   type PartnerUnionViewModel,
 } from '@/presentation/mappers/union-view-models'
 import { DEFAULT_LINEAGE_DEPTH } from '@/presentation/schemas/graph-view-schema'
+import { treeTrail, type Crumb } from '@/presentation/navigation/breadcrumbs'
 
 export type MemberListItemViewModel = {
   readonly id: string
@@ -34,6 +35,8 @@ export type MemberProfileViewModel = {
   readonly name: string
   readonly nickname: string | null
   readonly tree: { readonly name: string; readonly href: `/tree/${string}` }
+  /** The pages above the profile: the tree's section, then the tree. */
+  readonly trail: readonly Crumb[]
   readonly lineageHref: GraphHref
   /** The edit form, for those allowed to change this member. */
   readonly editHref: `${MemberHref}/edit` | null
@@ -88,6 +91,7 @@ export function toMemberProfileViewModel(
     name: memberLink(tree.id, member).name,
     nickname: member.nickname,
     tree: { name: tree.name, href: `/tree/${tree.id}` },
+    trail: treeTrail(tree),
     lineageHref: lineageHref(tree.id, member.id, DEFAULT_LINEAGE_DEPTH),
     ...actionLinks(profile, role === 'EDITOR'),
     ...claimPermissions(profile),

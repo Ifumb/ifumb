@@ -21,7 +21,7 @@ const summary: MemberSummary = {
 }
 
 const profile: MemberProfile = {
-  tree: { id: 'tree_1', name: 'Famille Diallo', isPublic: false },
+  tree: { id: 'tree_1', name: 'Famille Diallo', isPublic: false, inViewerTrees: true },
   member: {
     id: 'mbr_awa',
     firstName: 'Awa',

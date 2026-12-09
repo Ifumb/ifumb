@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { GetTreeOverviewUseCase } from '@/core/use-cases/get-tree-overview'
 import { InMemoryTreeReader } from '@/infrastructure/persistence/in-memory/in-memory-tree-reader'
-import { aStoredTree, aTree, OWNER_ID, STRANGER_ID } from '@tests/support/tree-fixtures'
+import { aStoredTree, aTree, EDITOR_ID, OWNER_ID, STRANGER_ID } from '@tests/support/tree-fixtures'
 
 describe('GetTreeOverviewUseCase', () => {
   let trees: InMemoryTreeReader
@@ -26,6 +26,24 @@ describe('GetTreeOverviewUseCase', () => {
     const result = await getTreeOverview.execute({ treeId: 'tree_diallo' })
 
     expect(result.ok && result.value.role).toBe('VIEWER')
+  })
+
+  it.each([
+    [OWNER_ID, true],
+    [EDITOR_ID, true],
+    [STRANGER_ID, false],
+    [undefined, false],
+  ])('places a public tree among the own trees of %s: %s', async (viewerId, inViewerTrees) => {
+    trees.seed(
+      aStoredTree({
+        tree: aTree({ visibility: 'PUBLIC' }),
+        acceptedInvitations: [{ userId: EDITOR_ID, role: 'VIEWER' }],
+      }),
+    )
+
+    const result = await getTreeOverview.execute({ treeId: 'tree_diallo', viewerId })
+
+    expect(result.ok && result.value.inViewerTrees).toBe(inViewerTrees)
   })
 
   it('fails with TREE_NOT_FOUND for an unknown tree', async () => {
