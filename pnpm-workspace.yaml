@@ -21,6 +21,9 @@ overrides:
   # reason: only reached through the Prisma CLI 7.10.0, which still pins vulnerable versions.
   mysql2: 3.24.4 # GHSA-rgwj-5xj2-c3m3 and the auth-plugin downgrade advisory
   deepmerge-ts: 8.0.2 # stack exhaustion on recursive object graphs (via @prisma/config)
+  # GHSA-7589-6fvf-x4pw (ReDoS in Schema.TemplateLiteral, <=3.22.0): @prisma/config 7.10.1 still
+  # pins effect 3.20.0.
+  effect: 3.22.2
   # reason: eslint-plugin-react-hooks resolves `zod@^4` to a release younger than pnpm's minimum
   # release age; one pinned version everywhere avoids adding an exception to that supply-chain policy.
   # GHSA-mrhx-c7xc-m3w5 (memory exhaustion on oversized constrained collections, <4.6.6) forces
@@ -34,8 +37,17 @@ overrides:
   brace-expansion@>=4.0.0 <5.0.10: ^5.0.10
   brace-expansion@>=4.0.0 <5.0.11: ^5.0.11
   brace-expansion@>=4.0.0 <5.0.12: ^5.0.12
-  fast-uri@>=3.0.0 <3.1.8: ^3.1.8
+  fast-uri@>=3.0.0 <3.1.9: ^3.1.9 # GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr and two low ones
   source-map-js@>=1.0.0 <1.2.2: ^1.2.2
   # reason: dev-only, via vitest's bundler dependency (launch-editor's fs.existsSync bypass on
   # Windows, GHSA-587h-7wmj-h5pm, <=8.3.2) ; never shipped to production.
   vite@>=8.3.0 <8.3.3: ^8.3.5
+  # reason: dev-only, spawned by the Prisma CLI (@prisma/dev > foreground-child) and by ESLint ;
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (Windows command and argument
+  # injection, <7.1.1). Remove once both tools depend on cross-spawn >=7.1.1 by themselves.
+  cross-spawn: ^7.1.2
+  # reason: dev-only, via eslint-config-next > typescript-eslint, which pins minimatch 10 up to
+  # 8.70 ; GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (<11.0.8). typescript-eslint 8.75 already
+  # requires minimatch ^11.0.1: remove once eslint-config-next resolves it. Pinned to a
+  # release old enough for pnpm's minimum release age, so no exception is needed.
+  minimatch@>=7.0.0 <11.0.8: 11.0.10
