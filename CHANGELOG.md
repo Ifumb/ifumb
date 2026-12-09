@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.3...ifumb-v0.1.4) (2026-12-09)
+
+
+### Features
+
+* **navigation:** fil d'ariane selon la place de l'arbre dans le site ([4102133](https://github.com/Ifumb/ifumb/commit/410213372788627d2f3b607e84be1c5612aec56a))
+
 ## [0.1.3](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.2...ifumb-v0.1.3) (2026-12-09)
 
 
