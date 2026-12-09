@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.3](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.2...ifumb-v0.1.3) (2026-12-09)
+
+
+### Features
+
+* **seo:** cartes de partage, icones et sitemap des arbres publics ([e6f7fb3](https://github.com/Ifumb/ifumb/commit/e6f7fb3d62fded0ec6fb7fc889fca10c6ff952f4))
+
+
+### Bug Fixes
+
+* **seo:** aligne le nom et le slogan des cartes sur la meme ligne de base ([72b3bd8](https://github.com/Ifumb/ifumb/commit/72b3bd83f88e28e22cbdf846401bc611cd2b5cd9))
+
 ## [0.1.2](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.1...ifumb-v0.1.2) (2026-12-09)
 
 
