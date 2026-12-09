@@ -105,18 +105,44 @@ function ShareCardFrame({ eyebrow, host, children }: ShareCardFrameProps) {
         </span>
       </div>
       <div style={{ display: 'flex', maxWidth: 660 }}>{children}</div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20 }}>
         <span
-          style={{ fontSize: 36, fontWeight: 600, letterSpacing: 2, color: SHARE_PALETTE.brand }}
+          style={{
+            fontSize: FOOTER.nameSize,
+            fontWeight: 600,
+            letterSpacing: 2,
+            color: SHARE_PALETTE.brand,
+          }}
         >
           {SITE_NAME}
         </span>
-        <span style={{ fontSize: 24, color: SHARE_PALETTE.muted }}>
+        <span
+          style={{
+            fontSize: FOOTER.taglineSize,
+            marginBottom: baselineShift(FOOTER.nameSize, FOOTER.taglineSize),
+            color: SHARE_PALETTE.muted,
+          }}
+        >
           {SITE_TAGLINE} · {host}
         </span>
       </div>
     </div>
   )
+}
+
+const FOOTER = { nameSize: 36, taglineSize: 24 } as const
+
+/**
+ * Share of the font size that a text box of Source Serif 4 keeps below its baseline, measured on a
+ * rendered card.
+ * reason: the renderer does not know text baselines — `alignItems: 'baseline'` aligns the bottoms
+ * of the boxes, which puts a smaller text lower. Boxes are aligned at the bottom on purpose, and
+ * the smaller one is raised by the difference of what each keeps below its baseline.
+ */
+const BELOW_BASELINE_RATIO = 1 / 3
+
+function baselineShift(largerSize: number, smallerSize: number): number {
+  return Math.round((largerSize - smallerSize) * BELOW_BASELINE_RATIO)
 }
 
 // A three-generation family drawn like the app's graph: a couple, their three children, and two
