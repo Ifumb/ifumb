@@ -137,6 +137,10 @@ test('bridge tour expands the authorized branch before pointing at a foreign mem
       return Math.abs(member!.x + member!.width / 2 - (popover!.x + popover!.width / 2))
     })
     .toBeLessThan(3)
+  // The popover sits below the member, so its arrow must point up at it once the graph settles.
+  await expect(foreignTour.locator('.driver-popover-arrow')).toHaveClass(
+    /driver-popover-arrow-side-bottom/,
+  )
   await expectNoAccessibilityViolations(page)
   await captureUiReference(page, info, { name: 'tour-foreign.png' })
   await foreignTour.getByRole('button', { name: 'Terminer' }).click()
