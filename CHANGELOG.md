@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.1...ifumb-v0.1.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **tours:** replace la fleche des visites apres le deplacement du graphe ([ffad88f](https://github.com/Ifumb/ifumb/commit/ffad88f478fdc4f172e9c524d09355fe27c38df7))
+
 ## [0.1.1](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.0...ifumb-v0.1.1) (2026-12-09)
 
 
