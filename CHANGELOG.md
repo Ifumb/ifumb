@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.7...ifumb-v0.1.8) (2026-12-10)
+
+
+### Features
+
+* **graph:** lay partners side by side with each union under its couple ([5860a74](https://github.com/Ifumb/ifumb/commit/5860a7462352490d9d2485b9ed99b8f5874f7087))
+
 ## [0.1.7](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.6...ifumb-v0.1.7) (2026-12-10)
 
 
