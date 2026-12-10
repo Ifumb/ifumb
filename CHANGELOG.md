@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.5...ifumb-v0.1.6) (2026-12-10)
+
+
+### Features
+
+* **ui:** centralise user messages, add a logger port and a homemade toast ([020fbdc](https://github.com/Ifumb/ifumb/commit/020fbdc5b3fac02d8750661b35b89d7f030eca66))
+
 ## [0.1.5](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.4...ifumb-v0.1.5) (2026-12-10)
 
 
