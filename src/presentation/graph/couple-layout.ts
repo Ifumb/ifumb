@@ -9,6 +9,7 @@ import {
   UNION_NODE_SIZE,
 } from '@/presentation/graph/graph-dimensions'
 import { packRow } from '@/presentation/graph/row-packing'
+import { centreUnionsOnChildren } from '@/presentation/graph/union-centring'
 
 type Size = Readonly<{ width: number; height: number }>
 type Point = { x: number; y: number }
@@ -40,7 +41,8 @@ type MeasuredBlock = CoupleBlock & {
  * The top-left corner of every node. Partners stand side by side (see `couple-blocks.ts`), dagre
  * puts the blocks in rows, then each row, from the top, is placed again under the unions its
  * members come from: dagre sees a block as one box and cannot tell which of its unions a child
- * belongs to. Every card of a row shares one top, and its unions one band under it.
+ * belongs to. Every card of a row shares one top, and its unions one band under it. Last, each
+ * union moves along its parents' line to sit over its children (see `union-centring.ts`).
  */
 export function layoutCouples(input: CoupleLayoutInput): ReadonlyMap<string, Point> {
   const parents = parentsByUnion(input)
@@ -79,6 +81,7 @@ export function layoutCouples(input: CoupleLayoutInput): ReadonlyMap<string, Poi
       })
     })
   }
+  centreUnionsOnChildren(positions, input)
   return positions
 }
 

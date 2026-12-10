@@ -177,19 +177,22 @@ Une carte n'a qu'un point de départ pour ses liens : le milieu de son bord bas.
 - **Écart borné par la carte.** L'écart entre deux points est une constante de `graph-dimensions`. Quand les unions sont nombreuses, il se resserre pour que tous les points restent sur la largeur de la carte, avec une marge à chaque bord.
 - **Calcul fait côté client, à partir des positions affichées,** comme celui des barres du lot A : une carte déplacée à la main ou un filtre qui cache une union recalcule les points de départ. Les barres tiennent compte de ces points pour leur étendue, donc pour leurs couloirs.
 - **L'union sur la barre de ses parents.** La barre qui relie deux parents passe par le milieu de leur union, et chaque lien entre dans l'union par son côté : le symbole est posé sur la ligne entre les deux parents, sans petit trait vertical. Une barre qui croiserait une autre union de sa ligne, ou qui doit prendre un couloir à part, reste au-dessus de son union, comme au lot A.
-- **Mise en page inchangée.** Seul le tracé des liens change.
+- **L'union au-dessus de ses enfants.** Deux couples voisins sont plus proches que la largeur de deux cartes : leurs enfants, écartés pour ne pas se toucher, ne tombaient plus sous leur union, et le lien vers eux faisait un crochet. En fin de mise en page, chaque union de deux parents glisse le long de la ligne de ses parents jusqu'au-dessus de ses enfants (`union-centring.ts`). Elle reste entre les points de départ de ses parents, à une marge de chacun, et à l'écart des autres unions de sa rangée ; quand elle ne peut pas aller jusqu'au bout, elle s'arrête au plus près. Une union d'un seul parent reste sous lui, pour que son lien descende droit.
+- **Mise en page inchangée pour les cartes.** Seuls les unions et le tracé des liens bougent.
 
 ### Fichiers
 
-| Fichier                                                    | Changement                                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `src/presentation/graph/edge-exits.ts`                     | Nouveau : décalage du point de départ de chaque lien                            |
-| `src/presentation/graph/edge-lanes.ts`                     | L'étendue d'une barre part des points de départ décalés                         |
-| `src/presentation/graph/graph-dimensions.ts`               | `EDGE_EXIT` : écart entre deux points, marge au bord de la carte                |
-| `src/presentation/components/family-graph/flow-nodes.ts`   | Calcule les décalages et les passe à chaque lien                                |
-| `src/presentation/components/family-graph/family-edge.tsx` | Le lien part du point décalé                                                    |
-| `tests/unit/presentation/edge-exits.test.ts`               | Nouveau : une, deux, trois unions et plus ; ordre ; liens des enfants inchangés |
-| `tests/e2e/graph-edges.spec.ts`                            | Les liens de Rose partent de points distincts, dans l'ordre de ses unions       |
+| Fichier                                                    | Changement                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `src/presentation/graph/edge-exits.ts`                     | Nouveau : décalage du point de départ de chaque lien                                 |
+| `src/presentation/graph/edge-lanes.ts`                     | L'étendue d'une barre part des points de départ décalés                              |
+| `src/presentation/graph/graph-dimensions.ts`               | `EDGE_EXIT` : écart entre deux points, marge au bord de la carte                     |
+| `src/presentation/components/family-graph/flow-nodes.ts`   | Calcule les décalages et les passe à chaque lien                                     |
+| `src/presentation/components/family-graph/family-edge.tsx` | Le lien part du point décalé                                                         |
+| `src/presentation/graph/union-centring.ts`                 | Nouveau : chaque union glisse au-dessus de ses enfants, sur la ligne de ses parents  |
+| `tests/unit/presentation/union-centring.test.ts`           | Nouveau : déplacement, butée près d'un parent, autre union, parent seul, cas de Rose |
+| `tests/unit/presentation/edge-exits.test.ts`               | Nouveau : une, deux, trois unions et plus ; ordre ; liens des enfants inchangés      |
+| `tests/e2e/graph-edges.spec.ts`                            | Les liens de Rose partent de points distincts, dans l'ordre de ses unions            |
 
 ### Vérification
 
