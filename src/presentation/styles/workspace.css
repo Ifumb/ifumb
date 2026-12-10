@@ -80,7 +80,7 @@
     @apply flex max-w-64 items-center gap-1 rounded-lg border border-gray-300 bg-white px-2 shadow-sm;
   }
   .graph-centre input {
-    @apply min-h-8 w-56 min-w-0 rounded border-0 bg-transparent px-1 py-1 text-xs;
+    @apply min-h-8 w-56 min-w-0 rounded border-0 bg-transparent px-1 py-1 text-base md:text-xs;
   }
   .graph-reset {
     @apply flex min-h-8 items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1 text-xs text-gray-600 shadow-sm;
