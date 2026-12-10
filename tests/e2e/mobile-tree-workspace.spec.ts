@@ -6,7 +6,7 @@ import {
   newVisitorContext,
   test,
 } from '@tests/e2e/support/fixtures'
-import { seedMember } from '@tests/support/seed-family'
+import { seedMember, seedUnion } from '@tests/support/seed-family'
 import { seedTree } from '@tests/support/seed-trees'
 
 const PHONES = [
@@ -110,3 +110,90 @@ test('on a desktop the tree header keeps its actions inline and the members colu
   await expect(page.getByRole('link', { name: 'Journal de l’arbre' })).toBeVisible()
   expect((await page.locator('.tree-sidebar').boundingBox())!.width).toBe(40)
 })
+
+/** Two founders, their three children and four grandchildren: wider than a phone at 60 %. */
+async function seedThreeGenerations(page: Page) {
+  const owner = await registerThroughUi(page)
+  const treeId = await seedTree({
+    ownerEmail: owner.email,
+    name: 'Famille Diallo',
+    visibility: 'PUBLIC',
+  })
+  const names = [
+    'Awa',
+    'Moussa',
+    'Fatou',
+    'Ibrahima',
+    'Mariama',
+    'Oumar',
+    'Aminata',
+    'Sekou',
+    'Kadiatou',
+    'Alpha',
+  ]
+  const ids: string[] = []
+  for (const firstName of names)
+    ids.push(await seedMember(treeId, { firstName, lastName: 'Diallo' }))
+  const children = (indexes: number[]) =>
+    indexes.map((index) => ({ childId: ids[index]!, filiation: 'BIOLOGICAL' as const }))
+  await seedUnion(treeId, {
+    type: 'MARRIAGE',
+    parentIds: [ids[0]!, ids[1]!],
+    children: children([2, 3, 4]),
+  })
+  await seedUnion(treeId, {
+    type: 'MARRIAGE',
+    parentIds: [ids[2]!, ids[5]!],
+    children: children([6, 7]),
+  })
+  await seedUnion(treeId, {
+    type: 'MARRIAGE',
+    parentIds: [ids[3]!, ids[8]!],
+    children: children([9]),
+  })
+  return treeId
+}
+
+function within(
+  inner: { x: number; y: number; width: number; height: number },
+  outer: typeof inner,
+) {
+  return (
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  )
+}
+
+function overlap(a: { x: number; y: number; width: number; height: number }, b: typeof a) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+}
+
+for (const size of PHONES) {
+  test(`at ${size.width}px a wide family opens on its founders, controls in one row`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size)
+    const treeId = await seedThreeGenerations(page)
+    await page.goto(`/tree/${treeId}`)
+    const graph = page.locator('.react-flow')
+    await expect(graph).toBeVisible()
+
+    const stage = (await graph.boundingBox())!
+    for (const founder of ['Awa Diallo', 'Moussa Diallo']) {
+      const card = page.locator('.react-flow__node-member', { hasText: founder.split(' ')[0] })
+      await expect
+        .poll(async () => within((await card.boundingBox())!, stage), { message: founder })
+        .toBe(true)
+    }
+
+    const controls = (await page.locator('.react-flow__controls').boundingBox())!
+    expect(controls.height).toBeLessThan(2 * MIN_TOUCH_PX)
+    const help = (await page.locator('.family-graph-canvas-area > .tour-help').boundingBox())!
+    const minimap = (await page.locator('.graph-minimap-toggle').boundingBox())!
+    expect(overlap(controls, help)).toBe(false)
+    expect(overlap(controls, minimap)).toBe(false)
+    expect(within(controls, stage)).toBe(true)
+  })
+}

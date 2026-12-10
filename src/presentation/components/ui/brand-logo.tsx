@@ -10,7 +10,7 @@ export function BrandLogo({ href }: BrandLogoProps) {
     <Link
       href={href}
       prefetch={false}
-      className="flex shrink-0 flex-col justify-center leading-tight no-underline max-md:min-h-11"
+      className="flex shrink-0 flex-col justify-center leading-tight no-underline phone:min-h-11"
     >
       <span className="text-xl font-bold tracking-tight text-brand">{SITE_NAME}</span>
       <span className="hidden text-xs font-normal text-gray-500 sm:block">{SITE_TAGLINE}</span>

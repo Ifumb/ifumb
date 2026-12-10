@@ -9,11 +9,7 @@ import type {
   GraphEdge,
   PositionedNode,
 } from '@/presentation/graph/family-graph-types'
-import {
-  MEMBER_NODE_SIZE,
-  memberNodeHeight,
-  UNION_NODE_SIZE,
-} from '@/presentation/graph/graph-dimensions'
+import { nodeSize } from '@/presentation/graph/graph-dimensions'
 import {
   bridgesByMemberFor,
   memberNodeId,
@@ -122,14 +118,14 @@ export function layoutNodes(
   const graph = new dagre.graphlib.Graph()
   graph.setGraph(LAYOUT_OPTIONS)
   graph.setDefaultEdgeLabel(() => ({}))
-  nodes.forEach((node) => graph.setNode(node.id, { ...sizeOf(node) }))
+  nodes.forEach((node) => graph.setNode(node.id, { ...nodeSize(node) }))
   edges.forEach((edge) => graph.setEdge(edge.source, edge.target))
   dagre.layout(graph)
 
   return nodes
     .map((node) => {
       const { x, y } = graph.node(node.id)
-      const { width, height } = sizeOf(node)
+      const { width, height } = nodeSize(node)
       return { ...node, position: { x: x - width / 2, y: y - height / 2 } }
     })
     .sort(
@@ -138,15 +134,7 @@ export function layoutNodes(
     )
 }
 
-function sizeOf(node: UnlaidNode) {
-  if (node.data.kind !== 'member') return UNION_NODE_SIZE
-  return {
-    width: MEMBER_NODE_SIZE.width,
-    height: memberNodeHeight(node.data.bridgeLinks.length, node.data.pivotMemberId !== null),
-  }
-}
-
 function centerOf(node: PositionedNode) {
-  const { width, height } = sizeOf(node)
+  const { width, height } = nodeSize(node)
   return { x: node.position.x + width / 2, y: node.position.y + height / 2 }
 }

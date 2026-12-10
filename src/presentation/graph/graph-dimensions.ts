@@ -1,3 +1,5 @@
+import type { GraphNodeData } from '@/presentation/graph/family-graph-types'
+
 /** Node sizes shared by the server layout and the client rendering, which must agree. */
 export const MEMBER_NODE_SIZE = { width: 168, height: 136 } as const
 export const UNION_NODE_SIZE = { width: 48, height: 48 } as const
@@ -12,6 +14,18 @@ export function memberNodeHeight(bridgeLinkCount: number, hasPivot = false): num
     bridgeLinkCount * BRIDGE_BUTTONS_HEIGHT +
     (hasPivot ? PIVOT_BUTTON_HEIGHT : 0)
   )
+}
+
+/** The size a node is drawn at, which the layout and the opening frame both rely on. */
+export function nodeSize(node: Readonly<{ data: GraphNodeData }>): Readonly<{
+  width: number
+  height: number
+}> {
+  if (node.data.kind !== 'member') return UNION_NODE_SIZE
+  return {
+    width: MEMBER_NODE_SIZE.width,
+    height: memberNodeHeight(node.data.bridgeLinks.length, node.data.pivotMemberId !== null),
+  }
 }
 
 // reason: une cible de 44 px reste supérieure à 24 px au zoom initial minimal de 0,6.

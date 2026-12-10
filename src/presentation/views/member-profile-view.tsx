@@ -135,7 +135,7 @@ function ProfileLinks({ profile }: ProfileProps) {
         <li key={link.label}>
           <Link
             href={link.href}
-            className="inline-flex min-h-8 items-center rounded-lg border max-md:min-h-11 border-gray-200 px-3 py-1 text-xs text-gray-700 no-underline hover:bg-gray-50"
+            className="inline-flex min-h-8 items-center rounded-lg border phone:min-h-11 border-gray-200 px-3 py-1 text-xs text-gray-700 no-underline hover:bg-gray-50"
           >
             {link.label}
           </Link>

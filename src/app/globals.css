@@ -1,4 +1,25 @@
 @import 'tailwindcss';
+
+/* A phone, held upright or sideways: narrower than the 768 px breakpoint, or under 500 px tall.
+   reason: a phone turned sideways is wider than 768 px but still a phone — fingers, a small
+   keyboard, little height — so it gets the phone layout, never the desktop one. `wide` is its
+   exact complement, for the desktop side of a rule. */
+@custom-variant phone {
+  @media (width < 48rem), (height < 31.25rem) {
+    @slot;
+  }
+}
+@custom-variant wide {
+  @media (width >= 48rem) and (height >= 31.25rem) {
+    @slot;
+  }
+}
+/* A screen under 500 px tall, where every line of a floating bubble counts. */
+@custom-variant short {
+  @media (height < 31.25rem) {
+    @slot;
+  }
+}
 @import 'driver.js/dist/driver.css';
 /* reason: les imports CSS relatifs sont résolus par Tailwind ; la règle @/ s’applique aux modules TypeScript. */
 @import '../presentation/styles/shell.css';
@@ -10,6 +31,11 @@
 
 /* IFUMB palette — terracotta, gold, ivory, forest green (ported from the legacy Tailwind config). */
 @theme {
+  /* The site header: its 3.5rem row and the 1px border under it. */
+  --spacing-site-header: calc(3.5rem + 1px);
+  /* Just above the graph's zoom controls, laid out as one 44px row on a phone. */
+  --spacing-above-graph-controls: 4.5rem;
+
   --color-foreground: #1e140a;
   --color-muted-foreground: #606b7a;
   --color-gray-500: #606b7a;
@@ -80,7 +106,7 @@
   input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
   select,
   textarea {
-    @apply border-gray-300 text-base md:text-sm;
+    @apply border-gray-300 text-base wide:text-sm;
   }
 }
 

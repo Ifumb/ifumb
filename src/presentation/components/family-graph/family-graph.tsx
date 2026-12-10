@@ -13,6 +13,7 @@ import {
 } from '@xyflow/react'
 import { useMemo, useState } from 'react'
 import { useGraphPositions } from '@/presentation/components/family-graph/use-graph-positions'
+import { useOpeningFit } from '@/presentation/components/family-graph/use-opening-fit'
 import { GraphInteractionControls } from '@/presentation/components/family-graph/graph-interaction-controls'
 import type { FamilyGraphPresentationProps } from '@/presentation/components/family-graph/graph-presentation-props'
 import { CrossTreeBranchProvider } from '@/presentation/components/family-graph/cross-tree-branch-context'
@@ -29,7 +30,6 @@ import { useCrossTreeBranches } from '@/presentation/components/family-graph/use
 import { useGraphCentring } from '@/presentation/components/family-graph/use-graph-centring'
 import { usePivot } from '@/presentation/components/family-graph/use-pivot'
 import { useFlowNodes, toFlowEdge, type NodeSets } from './flow-nodes'
-import { OVERVIEW_FIT } from '@/presentation/graph/graph-dimensions'
 import { filterOptions, NO_FILTERS, visibleNodeIds } from '@/presentation/graph/graph-filters'
 
 const NODE_TYPES: NodeTypes = { member: MemberNode, union: UnionNode }
@@ -47,7 +47,6 @@ const BACKGROUND_DOT_COLOR = 'var(--color-earth-sand)'
 const FLOW_PROPS = {
   nodeTypes: NODE_TYPES,
   fitView: true,
-  fitViewOptions: OVERVIEW_FIT,
   minZoom: 0.1,
   nodesDraggable: false,
   nodesConnectable: false,
@@ -164,9 +163,10 @@ function GraphCanvas({ graph, visible, inFocus }: GraphCanvasProps) {
   const layout = useGraphPositions()
   const nodes = useFlowNodes(graph, visible, inFocus)
   const edges = useMemo(() => graph.edges.map(toFlowEdge), [graph.edges])
+  const [openingFit, frameOnMount] = useOpeningFit(graph.nodes)
 
   return (
-    <div className="graph-canvas">
+    <div ref={frameOnMount} className="graph-canvas">
       <ReactFlow
         nodes={nodes.map((node) => ({
           ...node,
@@ -174,6 +174,7 @@ function GraphCanvas({ graph, visible, inFocus }: GraphCanvasProps) {
         }))}
         edges={edges}
         {...FLOW_PROPS}
+        fitViewOptions={openingFit}
         onNodesChange={layout.onNodesChange}
         nodesDraggable={!locked}
         panOnDrag={!locked}

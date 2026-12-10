@@ -1,6 +1,6 @@
 @layer utilities {
   .tree-workspace {
-    @apply flex h-[calc(100dvh-3.5rem)] min-h-96 flex-col bg-earth-ivory;
+    @apply flex h-[calc(100dvh-var(--spacing-site-header))] min-h-96 flex-col bg-earth-ivory short:min-h-0;
   }
   .tree-header {
     @apply flex min-h-12 shrink-0 flex-wrap items-center gap-2 border-b border-earth-sand/40 bg-white px-3 py-2 sm:px-4;
@@ -15,16 +15,16 @@
      row as before. On a phone they gather behind one « Actions de l’arbre » button. */
   .tree-header-menu,
   .tree-header-actions {
-    @apply md:contents;
+    @apply wide:contents;
   }
   .tree-header-menu-button {
-    @apply md:hidden;
+    @apply wide:hidden;
   }
   .tree-header-invite {
-    @apply md:min-h-7 md:px-2 md:py-1 md:text-xs;
+    @apply wide:min-h-7 wide:px-2 wide:py-1 wide:text-xs;
   }
   .tree-header-action {
-    @apply inline-flex min-h-7 items-center gap-1 rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 hover:text-brand max-md:min-h-11 max-md:min-w-11 max-md:justify-center;
+    @apply inline-flex min-h-7 items-center gap-1 rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 hover:text-brand phone:min-h-11 phone:min-w-11 phone:justify-center;
   }
   .tree-body {
     @apply relative flex min-h-0 flex-1 overflow-hidden;
@@ -89,22 +89,22 @@
     @apply flex gap-2;
   }
   .graph-actions a {
-    @apply inline-flex min-h-8 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-white max-md:min-h-11 no-underline shadow-sm;
+    @apply inline-flex min-h-8 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-white phone:min-h-11 no-underline shadow-sm;
   }
   .graph-centre {
     @apply flex max-w-64 items-center gap-1 rounded-lg border border-gray-300 bg-white px-2 shadow-sm;
   }
   .graph-centre input {
-    @apply min-h-8 w-56 min-w-0 rounded border-0 max-md:min-h-11 bg-transparent px-1 py-1 text-base md:text-xs;
+    @apply min-h-8 w-56 min-w-0 rounded border-0 phone:min-h-11 bg-transparent px-1 py-1 text-base wide:text-xs;
   }
   .graph-reset {
-    @apply flex min-h-8 items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1 text-xs text-gray-600 shadow-sm max-md:min-h-11;
+    @apply flex min-h-8 items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1 text-xs text-gray-600 shadow-sm phone:min-h-11;
   }
   .graph-centre label {
     @apply sr-only;
   }
   .graph-centre button {
-    @apply size-7 min-h-7 p-1 text-xs max-md:size-11;
+    @apply size-7 min-h-7 p-1 text-xs phone:size-11;
   }
   .graph-tools-toggle {
     @apply absolute right-4 top-4 z-20 flex max-h-[calc(100%-4rem)] max-w-[calc(100%-2rem)] flex-col items-end gap-2 overflow-y-auto;
@@ -117,7 +117,7 @@
   }
   /* Each analysis panel styles its own buttons; on a phone they all get a finger-sized target. */
   .graph-side-tools :is(button, a, summary) {
-    @apply max-md:min-h-11;
+    @apply phone:min-h-11;
   }
   .graph-mode-tools {
     @apply flex flex-col items-end gap-2;
@@ -132,7 +132,7 @@
     @apply text-base;
   }
   .graph-minimap-toggle {
-    @apply absolute bottom-8 right-3 z-10 min-h-6 max-md:min-h-11 rounded border border-gray-200 bg-white px-2 py-1 text-xs text-gray-600 shadow-sm;
+    @apply absolute bottom-8 right-3 z-10 min-h-6 phone:bottom-above-graph-controls phone:min-h-11 rounded border border-gray-200 bg-white px-2 py-1 text-xs text-gray-600 shadow-sm;
   }
   .tree-stage .react-flow__attribution a {
     @apply inline-flex min-h-6 items-center;
@@ -149,7 +149,7 @@
   .tree-stage .react-flow__node-member > div a {
     @apply rounded-xl;
   }
-  @media (max-width: 767px) {
+  @variant phone {
     .tree-header {
       @apply flex-nowrap py-1;
     }
@@ -187,7 +187,7 @@
       @apply left-2;
     }
     .graph-tools-toggle {
-      @apply right-2 top-32;
+      @apply right-2 top-18;
     }
     .graph-tools-toggle-button {
       @apply flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-earth-sand bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm;
@@ -203,8 +203,12 @@
   @apply size-4 max-h-none max-w-none fill-none;
 }
 
-/* reason: React Flow fixe la taille de ses boutons hors layer ; sur téléphone, 44 px pour le doigt. */
-@media (max-width: 767px) {
+/* reason: React Flow fixe la taille et le sens de ses contrôles hors layer ; sur téléphone, des
+   boutons de 44 px en une ligne, qui ne recouvrent plus les cartes sur toute la hauteur. */
+@variant phone {
+  .tree-stage .react-flow__controls {
+    @apply flex-row;
+  }
   .tree-stage .react-flow__controls-button {
     @apply size-11;
   }

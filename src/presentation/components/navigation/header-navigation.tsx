@@ -19,13 +19,13 @@ export function HeaderNavigation(props: HeaderNavigationProps) {
   const closeMenu = () => menu.current?.removeAttribute('open')
   return (
     <>
-      <nav aria-label="Site" className="hidden items-center gap-6 text-sm md:flex">
+      <nav aria-label="Site" className="hidden items-center gap-6 text-sm wide:flex">
         <PrimaryLinks signedIn={props.signedIn} />
       </nav>
-      <div className="hidden items-center gap-3 text-sm md:flex">
+      <div className="hidden items-center gap-3 text-sm wide:flex">
         <AccountLinks {...props} />
       </div>
-      <details ref={menu} className="mobile-navigation md:hidden">
+      <details ref={menu} className="mobile-navigation wide:hidden">
         <summary aria-label="Menu" className="icon-button">
           <Icon name="menu" />
         </summary>

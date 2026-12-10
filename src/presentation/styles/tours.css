@@ -2,7 +2,7 @@
   @apply shrink-0 text-gray-500;
 }
 .family-graph-canvas-area > .tour-help {
-  @apply absolute bottom-4 left-14 z-10 rounded-full border border-gray-200 bg-white shadow-sm max-md:left-[4.5rem];
+  @apply absolute bottom-4 left-14 z-10 rounded-full border border-gray-200 bg-white shadow-sm phone:bottom-above-graph-controls phone:left-4;
 }
 
 /* reason: hors des layers pour surcharger le CSS non stratifié fourni par driver.js. */
@@ -68,7 +68,7 @@
 }
 
 /* Fingers need larger targets than a pointer: 44 px on a phone (WCAG 2.5.5, platform guides). */
-@media (max-width: 767px) {
+@variant phone {
   .ifumb-tour-popover .driver-popover-title {
     @apply pr-10;
   }
@@ -78,5 +78,21 @@
   }
   .ifumb-tour-popover button.driver-popover-close-btn {
     @apply right-1 top-1 flex size-11 items-center justify-center;
+  }
+}
+
+/* reason: on a screen under 500 px tall, the bubble is wider and tighter so that it fits beside its
+   target instead of over it. */
+@variant short {
+  .driver-popover.ifumb-tour-popover {
+    @apply p-3;
+    width: min(440px, calc(100vw - 24px));
+    max-width: 440px;
+  }
+  .ifumb-tour-popover .driver-popover-title {
+    @apply mb-1;
+  }
+  .ifumb-tour-popover .driver-popover-footer {
+    @apply mt-2;
   }
 }
