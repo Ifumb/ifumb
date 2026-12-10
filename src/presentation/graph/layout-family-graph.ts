@@ -1,6 +1,5 @@
 import 'server-only'
 import type { PhotoSourcePolicy } from '@/presentation/formatting/photo-source'
-import dagre from '@dagrejs/dagre'
 import type { CrossTreeBranch } from '@/core/use-cases/get-cross-tree-branch'
 import type { FamilyGraph } from '@/core/use-cases/family-graph-views'
 import type { CrossTreeLinkView } from '@/core/use-cases/ports/cross-tree-link-reader'
@@ -9,7 +8,8 @@ import type {
   GraphEdge,
   PositionedNode,
 } from '@/presentation/graph/family-graph-types'
-import { nodeSize, RANK_GAP } from '@/presentation/graph/graph-dimensions'
+import { layoutCouples } from '@/presentation/graph/couple-layout'
+import { nodeSize, UNION_NODE_SIZE } from '@/presentation/graph/graph-dimensions'
 import {
   bridgesByMemberFor,
   memberNodeId,
@@ -18,8 +18,7 @@ import {
   type UnlaidNode,
 } from '@/presentation/graph/family-graph-view-models'
 
-// Top to bottom, generations as ranks; rows sit far enough apart for the lanes of edge-lanes.ts.
-const LAYOUT_OPTIONS = { rankdir: 'TB', nodesep: 50, ranksep: RANK_GAP, marginx: 40, marginy: 40 }
+const ORIGIN = { x: 0, y: 0 } as const
 
 export function toFamilyGraphViewModel(
   graph: FamilyGraph,
@@ -107,34 +106,25 @@ export function mergeForeignBranch(
 }
 
 /**
- * Positions nodes with dagre, then orders them top to bottom and left to right: React Flow renders
- * nodes in array order, so this order is also the keyboard order through the member links.
+ * Positions nodes: partners side by side on one row, each union under its couple (see
+ * `couple-layout.ts`). Nodes come out top to bottom and left to right: React Flow renders them
+ * in that order, so it is also the keyboard order through the member links.
  */
-// reason: les mutations de dagre restent confinées à cette fonction de placement.
 export function layoutNodes(
   nodes: readonly UnlaidNode[],
   edges: readonly GraphEdge[],
 ): PositionedNode[] {
-  const graph = new dagre.graphlib.Graph()
-  graph.setGraph(LAYOUT_OPTIONS)
-  graph.setDefaultEdgeLabel(() => ({}))
-  nodes.forEach((node) => graph.setNode(node.id, { ...nodeSize(node) }))
-  edges.forEach((edge) => graph.setEdge(edge.source, edge.target))
-  dagre.layout(graph)
-
+  const sizes = new Map(nodes.map((node) => [node.id, nodeSize(node)] as const))
+  const positions = layoutCouples({
+    memberIds: nodes.filter((node) => node.data.kind === 'member').map((node) => node.id),
+    unionIds: nodes.filter((node) => node.data.kind === 'union').map((node) => node.id),
+    edges,
+    size: (id) => sizes.get(id) ?? UNION_NODE_SIZE,
+  })
   return nodes
-    .map((node) => {
-      const { x, y } = graph.node(node.id)
-      const { width, height } = nodeSize(node)
-      return { ...node, position: { x: x - width / 2, y: y - height / 2 } }
-    })
+    .map((node) => ({ ...node, position: positions.get(node.id) ?? ORIGIN }))
     .sort(
       (a, b) =>
-        centerOf(a).y - centerOf(b).y || centerOf(a).x - centerOf(b).x || a.id.localeCompare(b.id),
+        a.position.y - b.position.y || a.position.x - b.position.x || a.id.localeCompare(b.id),
     )
-}
-
-function centerOf(node: PositionedNode) {
-  const { width, height } = nodeSize(node)
-  return { x: node.position.x + width / 2, y: node.position.y + height / 2 }
 }

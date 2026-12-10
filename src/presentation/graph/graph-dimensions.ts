@@ -20,6 +20,15 @@ export const EDGE_BAR = {
 /** Space between two rows of the layout: room for every lane, plus a clearance on each side. */
 export const RANK_GAP = 2 * EDGE_BAR.clearance + (EDGE_BAR.lanes - 1) * EDGE_BAR.laneStep
 
+/** Space between two partners side by side; their union sits under it, not between them. */
+export const PARTNER_GAP = 24
+
+/** Space between two blocks of partners on the same row. */
+export const BLOCK_GAP = 50
+
+/** Space kept between two unions of one couple that would otherwise sit at the same place. */
+export const UNION_GAP = EDGE_BAR.clearance
+
 /** Extra height reserved under a member card for its row of cross-tree bridge buttons (module 3.3). */
 export const BRIDGE_BUTTONS_HEIGHT = 52
 

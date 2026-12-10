@@ -17,7 +17,9 @@ async function barHeight(page: Page, edgeId: string): Promise<number> {
   return repeated
 }
 
-test('a member with two unions joins each of them on its own bar', async ({ page }) => {
+test('a member with two unions stands between both partners and joins each union on its own bar', async ({
+  page,
+}) => {
   const owner = await registerThroughUi(page)
   const treeId = await seedTree({
     ownerEmail: owner.email,
@@ -50,5 +52,17 @@ test('a member with two unions joins each of them on its own bar', async ({ page
   expect(towardsFirst).not.toBe(towardsSecond)
   expect(await barHeight(page, `edge_parent_${first}_${jeanRobert}`)).toBe(towardsFirst)
   expect(await barHeight(page, `edge_parent_${second}_${yao}`)).toBe(towardsSecond)
+  const cardBox = async (memberId: string) => {
+    const box = await page.locator(`.react-flow__node[data-id="member_${memberId}"]`).boundingBox()
+    if (!box) throw new Error(`No card for ${memberId}`)
+    return box
+  }
+  const left = await cardBox(jeanRobert)
+  const middle = await cardBox(rose)
+  const right = await cardBox(yao)
+  expect(left.y).toBe(middle.y)
+  expect(right.y).toBe(middle.y)
+  expect(middle.x - (left.x + left.width)).toBeLessThan(middle.width / 2)
+  expect(right.x - (middle.x + middle.width)).toBeLessThan(middle.width / 2)
   await page.locator('.react-flow').screenshot({ path: test.info().outputPath('graph-edges.png') })
 })
