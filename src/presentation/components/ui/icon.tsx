@@ -9,6 +9,7 @@ import {
   CircleHelp,
   Copy,
   Dna,
+  Ellipsis,
   GitBranch,
   GitFork,
   GitMerge,
@@ -71,6 +72,7 @@ const ICONS = {
   down: ArrowDown,
   descend: ChevronsDown,
   chevronDown: ChevronDown,
+  more: Ellipsis,
 } as const
 
 export type IconName = keyof typeof ICONS

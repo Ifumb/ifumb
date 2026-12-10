@@ -1,5 +1,7 @@
 import { Breadcrumbs } from '@/presentation/components/navigation/breadcrumbs'
 import { CopyTreeLink } from '@/presentation/components/navigation/copy-tree-link'
+import { graphToolTriggerClassName } from '@/presentation/components/family-graph/graph-tool-trigger'
+import { PhoneDisclosure } from '@/presentation/components/ui/phone-disclosure'
 import Link from 'next/link'
 import type { Route } from 'next'
 import { Icon, type IconName } from '@/presentation/components/ui/icon'
@@ -23,6 +25,29 @@ export function TreeWorkspaceHeader({
           </h1>
         }
       />
+      <PhoneDisclosure
+        id="tree-header-actions"
+        label="Actions de l’arbre"
+        icon="more"
+        closeOnOutsidePress
+        className="tree-header-menu"
+        buttonClassName="tree-header-menu-button icon-button"
+        panelClassName="tree-header-actions"
+      >
+        <TreeActions tree={tree} pendingCount={pendingCount} connectionCount={connectionCount} />
+      </PhoneDisclosure>
+    </header>
+  )
+}
+
+/** Every action the viewer is allowed: inline on a wide screen, in a menu on a phone. */
+function TreeActions({
+  tree,
+  pendingCount,
+  connectionCount,
+}: TreeProps & Readonly<{ pendingCount: number; connectionCount: number }>) {
+  return (
+    <>
       {tree.settingsHref && (
         <TreeAction
           href={tree.settingsHref}
@@ -53,7 +78,7 @@ export function TreeWorkspaceHeader({
       {pendingCount > 0 && (
         <TreeAction href={`${tree.href}/pending`} icon="edit" label={`Réviser (${pendingCount})`} />
       )}
-    </header>
+    </>
   )
 }
 
@@ -65,7 +90,8 @@ function OwnerActions({
     <>
       <Link
         href={`${tree.href}/collaborators?invite=1`}
-        className="primary-action !min-h-7 !px-2 !py-1 !text-xs"
+        className="primary-action tree-header-invite"
+        aria-label="Inviter"
       >
         <Icon name="invite" />
         <span>Inviter</span>
@@ -133,7 +159,7 @@ export function TreeGraphActions({ tree }: TreeProps) {
 export function TreeConnections({ tree }: TreeProps) {
   return (
     <details>
-      <summary className="flex items-center gap-1">
+      <summary className={`${graphToolTriggerClassName()} cursor-pointer list-none`}>
         <Icon name="network" />
         Connexions
       </summary>

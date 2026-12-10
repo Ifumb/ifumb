@@ -2,6 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { graphToolTriggerClassName } from '@/presentation/components/family-graph/graph-tool-trigger'
 import {
   floatingPanelPosition,
   UNMEASURED_PANEL_POSITION,
@@ -94,12 +95,7 @@ export function CommonAncestorsPanel({ treeId, people }: CommonAncestorsPanelPro
         id="tour-btn-ancestors"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={[
-          'flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs shadow-sm transition-colors',
-          open
-            ? 'border-sky-700 bg-sky-700 text-white'
-            : 'border-earth-sand bg-white text-gray-700 hover:bg-gray-50',
-        ].join(' ')}
+        className={graphToolTriggerClassName(open, 'border-sky-700 bg-sky-700 text-white')}
       >
         <Icon name="people" size={13} />
         Ancêtres

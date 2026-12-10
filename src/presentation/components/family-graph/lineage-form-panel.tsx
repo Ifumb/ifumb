@@ -3,6 +3,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import Form from 'next/form'
 import { createPortal } from 'react-dom'
+import { graphToolTriggerClassName } from '@/presentation/components/family-graph/graph-tool-trigger'
 import {
   floatingPanelPosition,
   UNMEASURED_PANEL_POSITION,
@@ -48,12 +49,7 @@ export function LineageFormPanel({ tools }: LineageFormPanelProps) {
         id="tour-btn-lineage"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={[
-          'flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs shadow-sm transition-colors',
-          open
-            ? 'border-brand bg-brand text-white'
-            : 'border-earth-sand bg-white text-gray-700 hover:bg-gray-50',
-        ].join(' ')}
+        className={graphToolTriggerClassName(open)}
       >
         <Icon name="lineage" size={13} />
         Descendance

@@ -69,7 +69,8 @@ export async function TreeWorkspacePage({ params, searchParams }: TreeWorkspaceP
       <div className="tree-body">
         <details className="tree-sidebar" open={!!query.q}>
           <summary aria-label="Voir les membres" title="Voir les membres">
-            <Icon name="next" />
+            <Icon name="people" className="tree-sidebar-phone-icon" />
+            <Icon name="next" className="tree-sidebar-toggle-icon" />
           </summary>
           <div className="tree-sidebar-content">
             <MemberListView
