@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.9](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.8...ifumb-v0.1.9) (2026-12-10)
+
+
+### Features
+
+* **graph:** give each union its own edge and set it on its parents' line ([d47058a](https://github.com/Ifumb/ifumb/commit/d47058a3c60ff924d386d7677d942f6165ce1683))
+* **graph:** set each union over its children on its parents' line ([87dd70a](https://github.com/Ifumb/ifumb/commit/87dd70aea6c2a13e639224fd661df039beaa5fbd))
+
 ## [0.1.8](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.7...ifumb-v0.1.8) (2026-12-10)
 
 
