@@ -17,6 +17,14 @@ export const EDGE_BAR = {
   lanes: 4,
 } as const
 
+/** Where the edges of a member with several unions leave its card: one point per union. */
+export const EDGE_EXIT = {
+  /** Horizontal step between two points. */
+  step: 32,
+  /** Space kept free on each side of the card, so no edge leaves from its very edge. */
+  margin: 24,
+} as const
+
 /** Space between two rows of the layout: room for every lane, plus a clearance on each side. */
 export const RANK_GAP = 2 * EDGE_BAR.clearance + (EDGE_BAR.lanes - 1) * EDGE_BAR.laneStep
 

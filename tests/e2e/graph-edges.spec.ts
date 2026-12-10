@@ -4,20 +4,33 @@ import { expect, test } from '@tests/e2e/support/fixtures'
 import { seedMember, seedUnion } from '@tests/support/seed-family'
 import { seedTree } from '@tests/support/seed-trees'
 
-/** The height of an edge's horizontal segment: the y its path holds for more than one point. */
-async function barHeight(page: Page, edgeId: string): Promise<number> {
+/** The points of an edge's path, in the order it is drawn. */
+async function pathPoints(page: Page, edgeId: string): Promise<{ x: number; y: number }[]> {
   const path = page.locator(`.react-flow__edge[data-id="${edgeId}"] path`).first()
   await expect(path).toHaveAttribute('d', /\S/)
-  const d = (await path.getAttribute('d')) ?? ''
-  const numbers = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
-  const ys = numbers.filter((_, index) => index % 2 === 1).map((y) => Math.round(y))
-  const inner = ys.slice(1, -1)
+  const numbers = ((await path.getAttribute('d')) ?? '').match(/-?\d+(\.\d+)?/g) ?? []
+  const points: { x: number; y: number }[] = []
+  for (let index = 0; index + 1 < numbers.length; index += 2) {
+    points.push({
+      x: Math.round(Number(numbers[index])),
+      y: Math.round(Number(numbers[index + 1])),
+    })
+  }
+  return points
+}
+
+/** The height of an edge's horizontal segment: the y its path holds for more than one point. */
+async function barHeight(page: Page, edgeId: string): Promise<number> {
+  const inner = (await pathPoints(page, edgeId)).slice(1, -1).map(({ y }) => y)
   const repeated = inner.find((y, index) => inner.indexOf(y) !== index)
-  if (repeated === undefined) throw new Error(`No horizontal segment in ${edgeId}: ${d}`)
+  if (repeated === undefined) throw new Error(`No horizontal segment in ${edgeId}`)
   return repeated
 }
 
-test('a member with two unions stands between both partners and joins each union on its own bar', async ({
+/** Where an edge leaves its source. */
+const startX = async (page: Page, edgeId: string) => (await pathPoints(page, edgeId))[0]?.x
+
+test('a member with two unions stands between both partners and leaves for each union from its own point', async ({
   page,
 }) => {
   const owner = await registerThroughUi(page)
@@ -47,11 +60,15 @@ test('a member with two unions stands between both partners and joins each union
 
   await page.goto(`/tree/${treeId}`)
 
-  const towardsFirst = await barHeight(page, `edge_parent_${first}_${rose}`)
-  const towardsSecond = await barHeight(page, `edge_parent_${second}_${rose}`)
-  expect(towardsFirst).not.toBe(towardsSecond)
-  expect(await barHeight(page, `edge_parent_${first}_${jeanRobert}`)).toBe(towardsFirst)
-  expect(await barHeight(page, `edge_parent_${second}_${yao}`)).toBe(towardsSecond)
+  const towardsFirst = `edge_parent_${first}_${rose}`
+  const towardsSecond = `edge_parent_${second}_${rose}`
+  expect(await barHeight(page, `edge_parent_${first}_${jeanRobert}`)).toBe(
+    await barHeight(page, towardsFirst),
+  )
+  expect(await barHeight(page, `edge_parent_${second}_${yao}`)).toBe(
+    await barHeight(page, towardsSecond),
+  )
+  expect(await startX(page, towardsFirst)).toBeLessThan((await startX(page, towardsSecond))!)
   const cardBox = async (memberId: string) => {
     const box = await page.locator(`.react-flow__node[data-id="member_${memberId}"]`).boundingBox()
     if (!box) throw new Error(`No card for ${memberId}`)

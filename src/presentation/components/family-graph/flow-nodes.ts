@@ -1,6 +1,10 @@
 import { useMemo } from 'react'
 import type { Node } from '@xyflow/react'
-import type { FamilyFlowEdge } from '@/presentation/components/family-graph/family-edge'
+import type {
+  FamilyEdgeData,
+  FamilyFlowEdge,
+} from '@/presentation/components/family-graph/family-edge'
+import { edgeExits } from '@/presentation/graph/edge-exits'
 import { edgeLanes, type LaneNode } from '@/presentation/graph/edge-lanes'
 import { nodeSize } from '@/presentation/graph/graph-dimensions'
 import type {
@@ -64,7 +68,8 @@ function nodeClassName(dimmed: boolean, emphasized: boolean, isMember: boolean) 
 }
 
 /**
- * Every edge, its horizontal segment on its union's bar (see `edge-lanes.ts`), worked out from
+ * Every edge, leaving its own point of its card (see `edge-exits.ts`), its horizontal segment on
+ * its union's bar (see `edge-lanes.ts`), worked out from
  * the nodes as they are drawn: a card moved by hand or hidden by a filter moves the bars with it.
  */
 export function useFlowEdges(
@@ -72,8 +77,12 @@ export function useFlowEdges(
   drawn: readonly Node<GraphNodeData>[],
 ): FamilyFlowEdge[] {
   return useMemo(() => {
-    const lanes = edgeLanes(drawn.filter((node) => !node.hidden).map(toLaneNode), edges)
-    return edges.map((edge) => toFlowEdge(edge, lanes.get(edge.id)))
+    const shown = drawn.filter((node) => !node.hidden).map(toLaneNode)
+    const exits = edgeExits(shown, edges)
+    const lanes = edgeLanes(shown, edges, exits)
+    return edges.map((edge) =>
+      toFlowEdge(edge, { barY: lanes.get(edge.id), exitOffset: exits.get(edge.id) }),
+    )
   }, [edges, drawn])
 }
 
@@ -83,6 +92,6 @@ function toLaneNode(node: Node<GraphNodeData>): LaneNode {
 
 /** reason: edges are hidden from assistive technology; the member links and profiles already
  * state every relation in text, and React Flow would otherwise announce "Edge from … to …". */
-function toFlowEdge(edge: GraphEdge, barY: number | undefined): FamilyFlowEdge {
-  return { ...edge, type: 'family', data: { barY }, domAttributes: { 'aria-hidden': true } }
+function toFlowEdge(edge: GraphEdge, data: FamilyEdgeData): FamilyFlowEdge {
+  return { ...edge, type: 'family', data, domAttributes: { 'aria-hidden': true } }
 }

@@ -163,3 +163,34 @@ Mesures, médiane sur 20 passes, arbre généré de 500 membres et 180 unions :
 | Après (blocs de couple et passe de haut en bas) | environ 145 ms |
 
 Sur les cinq arbres de test, l'ancienne mise en page manque trois critères : une union entre ses deux parents (deux fois) et un haut commun par ligne. La nouvelle les tient tous.
+
+## Lot C : un point de départ par union (0.1.9)
+
+### Constat
+
+Une carte n'a qu'un point de départ pour ses liens : le milieu de son bord bas. Une personne qui a plusieurs unions envoie donc tous ses liens par le même trait vertical, et on ne voit plus quel lien mène à quelle union. Le lot A a séparé les barres en hauteur, mais pas les traits verticaux.
+
+### Décisions
+
+- **Un point de départ par union.** Les liens d'une personne vers ses unions partent de points répartis le long du bas de sa carte, dans l'ordre des unions de gauche à droite. À position égale, l'identifiant du lien départage, pour que le dessin reste le même d'un rendu à l'autre.
+- **Une seule union, rien ne change.** Le lien part du milieu de la carte.
+- **Écart borné par la carte.** L'écart entre deux points est une constante de `graph-dimensions`. Quand les unions sont nombreuses, il se resserre pour que tous les points restent sur la largeur de la carte, avec une marge à chaque bord.
+- **Calcul fait côté client, à partir des positions affichées,** comme celui des barres du lot A : une carte déplacée à la main ou un filtre qui cache une union recalcule les points de départ. Les barres tiennent compte de ces points pour leur étendue, donc pour leurs couloirs.
+- **L'union sur la barre de ses parents.** La barre qui relie deux parents passe par le milieu de leur union, et chaque lien entre dans l'union par son côté : le symbole est posé sur la ligne entre les deux parents, sans petit trait vertical. Une barre qui croiserait une autre union de sa ligne, ou qui doit prendre un couloir à part, reste au-dessus de son union, comme au lot A.
+- **Mise en page inchangée.** Seul le tracé des liens change.
+
+### Fichiers
+
+| Fichier                                                    | Changement                                                                      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `src/presentation/graph/edge-exits.ts`                     | Nouveau : décalage du point de départ de chaque lien                            |
+| `src/presentation/graph/edge-lanes.ts`                     | L'étendue d'une barre part des points de départ décalés                         |
+| `src/presentation/graph/graph-dimensions.ts`               | `EDGE_EXIT` : écart entre deux points, marge au bord de la carte                |
+| `src/presentation/components/family-graph/flow-nodes.ts`   | Calcule les décalages et les passe à chaque lien                                |
+| `src/presentation/components/family-graph/family-edge.tsx` | Le lien part du point décalé                                                    |
+| `tests/unit/presentation/edge-exits.test.ts`               | Nouveau : une, deux, trois unions et plus ; ordre ; liens des enfants inchangés |
+| `tests/e2e/graph-edges.spec.ts`                            | Les liens de Rose partent de points distincts, dans l'ordre de ses unions       |
+
+### Vérification
+
+Tests unitaires, test e2e de Rose, captures de référence revues à l'œil, puis le contrôle complet.
