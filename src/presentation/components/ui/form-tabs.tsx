@@ -17,7 +17,7 @@ export function FormTabs({ tabs, selected, onSelect }: FormTabsProps) {
       <div
         role="tablist"
         aria-label="Informations du membre"
-        className="flex border-b border-gray-200"
+        className="flex border-b border-gray-200 phone:overflow-x-auto"
       >
         {tabs.map((tab, index) => (
           <button
@@ -30,7 +30,7 @@ export function FormTabs({ tabs, selected, onSelect }: FormTabsProps) {
             tabIndex={selected === index ? 0 : -1}
             onClick={() => onSelect(index)}
             onKeyDown={(event) => moveTab(event, index, { count: tabs.length, onSelect })}
-            className="flex-1 border-b-2 border-transparent px-2 py-2.5 text-sm text-gray-600 aria-selected:border-brand aria-selected:font-medium aria-selected:text-brand"
+            className="flex-1 border-b-2 border-transparent px-2 py-2.5 text-sm phone:min-h-11 phone:flex-auto phone:whitespace-nowrap text-gray-600 aria-selected:border-brand aria-selected:font-medium aria-selected:text-brand"
           >
             {tab.label}
           </button>

@@ -8,6 +8,7 @@ import type {
   UnionPageViewModel,
 } from '@/presentation/mappers/union-page-view-models'
 import { FactList } from '@/presentation/views/fact-list'
+import { Breadcrumbs } from '@/presentation/components/navigation/breadcrumbs'
 
 /** The Server Actions offered to the owner, bound to this union by the page. */
 export type UnionChildActions = { readonly add: FormAction; readonly remove: FormAction }
@@ -41,9 +42,7 @@ function UnionHeader({ union }: Readonly<{ union: UnionPageViewModel }>) {
   ]
   return (
     <header className="space-y-3">
-      <p>
-        <Link href={union.tree.href}>Retour à {union.tree.name}</Link>
-      </p>
+      <Breadcrumbs trail={union.trail} current={union.title} />
       <h1 id="union-title" className="text-3xl font-bold">
         {union.title}
       </h1>

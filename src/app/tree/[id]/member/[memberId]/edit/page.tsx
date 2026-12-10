@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { updateMemberAction } from '@/app/actions/member-actions'
 import { loadMemberForm } from '@/app/tree/[id]/member/[memberId]/load-member-form'
 import { MemberWriteRefusal } from '@/app/tree/[id]/member/[memberId]/member-write-refusal'
@@ -7,6 +6,9 @@ import type { MemberForm as EditableMember } from '@/core/use-cases/get-member-f
 import { MemberForm } from '@/presentation/components/forms/member-form'
 import { memberFormValues, UPDATE_MEMBER_SUBMIT } from '@/presentation/forms/member-form'
 import { memberLink } from '@/presentation/mappers/union-view-models'
+import type { Route } from 'next'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
+import { treeLinkOf } from '@/presentation/navigation/breadcrumbs'
 
 type EditMemberPageProps = Readonly<{ params: Promise<{ id: string; memberId: string }> }>
 
@@ -33,9 +35,11 @@ function EditMember({ form }: Readonly<{ form: EditableMember }>) {
       aria-labelledby="edit-member-title"
       className="mx-auto max-w-2xl space-y-6 rounded-2xl bg-white p-5 shadow-sm"
     >
-      <p>
-        <Link href={href}>Retour à la fiche de {name}</Link>
-      </p>
+      <CollaboratorBreadcrumbs
+        tree={treeLinkOf(form.tree)}
+        between={[{ label: name, href: href as Route }]}
+        current="Modifier la fiche"
+      />
       <h1 id="edit-member-title" className="text-xl font-bold">
         Modifier la fiche de {name}
       </h1>

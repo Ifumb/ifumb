@@ -22,3 +22,18 @@ export function treeSection({ inViewerTrees }: Pick<TreePlace, 'inViewerTrees'>)
 export function treeTrail(tree: TreePlace): readonly Crumb[] {
   return [treeSection(tree), { label: tree.name, href: `/tree/${tree.id}` as Route }]
 }
+
+type TreeLink = Readonly<{ name: string; href: `/tree/${string}` }>
+
+/** A tree as a breadcrumb step names and links it. */
+export function treeLinkOf(tree: Readonly<{ id: string; name: string }>): TreeLink {
+  return { name: tree.name, href: `/tree/${tree.id}` }
+}
+
+/**
+ * The pages above a page only the tree's collaborators reach — its settings, its journal, a form:
+ * their trees, the tree, then any page in between (a member whose photo is changed, for example).
+ */
+export function collaboratorTrail(tree: TreeLink, ...between: readonly Crumb[]): readonly Crumb[] {
+  return [MY_TREES_CRUMB, { label: tree.name, href: tree.href as Route }, ...between]
+}

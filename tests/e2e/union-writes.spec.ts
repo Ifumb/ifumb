@@ -9,6 +9,7 @@ import {
 import { seedMember, seedUnion } from '@tests/support/seed-family'
 import { seedAcceptedInvitation } from '@tests/support/seed-invitations'
 import { seedTree } from '@tests/support/seed-trees'
+import { journalEntries } from '@tests/e2e/support/journal'
 
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true })
@@ -103,7 +104,7 @@ test('the owner edits a union opened from the graph; the history keeps only the 
   await expect(page.getByText('1955 – 1970')).toBeVisible()
 
   await page.goto(`/tree/${treeId}/history?action=UNION_UPDATED`)
-  const entries = page.getByRole('main').locator('ol > li')
+  const entries = journalEntries(page)
   await expect(entries).toHaveCount(1)
   await expect(entries.first()).toContainText('1970')
   await expect(entries.first()).not.toContainText('Type d’union')
@@ -129,7 +130,7 @@ test('the owner unlinks a child, then deletes the union after confirming', async
   await expect(heading(page, 'Famille Diallo')).toBeVisible()
 
   await page.goto(`/tree/${treeId}/history`)
-  await expect(page.getByRole('main').locator('ol > li').first()).toContainText('Union supprimée')
+  await expect(journalEntries(page).first()).toContainText('Union supprimée')
 })
 
 test('an editor reads a union but may not change it', async ({ page, browser }) => {

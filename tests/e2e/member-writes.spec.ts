@@ -9,6 +9,7 @@ import {
 import { seedMember, seedUnion } from '@tests/support/seed-family'
 import { seedAcceptedInvitation } from '@tests/support/seed-invitations'
 import { seedTree } from '@tests/support/seed-trees'
+import { journalEntries } from '@tests/e2e/support/journal'
 
 const errorSummary = (page: Page) =>
   page.getByRole('alert').filter({ hasText: 'Le formulaire contient' })
@@ -58,7 +59,7 @@ test('the owner adds a member, guided by the date errors', async ({ page }) => {
   await page.getByRole('tab', { name: 'Dates & Lieux' }).click()
   await expect(page.getByText('vers 7 mars 1954')).toBeVisible()
   await page.goto(`/tree/${treeId}/history`)
-  await expect(page.getByRole('main').locator('ol > li')).toContainText(['Membre créé'])
+  await expect(journalEntries(page)).toContainText(['Membre créé'])
 })
 
 test('the owner clears a field, and the history records only that change', async ({ page }) => {
@@ -79,7 +80,7 @@ test('the owner clears a field, and the history records only that change', async
   ).toBeVisible()
 
   await page.goto(`/tree/${treeId}/history?action=MEMBER_UPDATED`)
-  const entries = page.getByRole('main').locator('ol > li')
+  const entries = journalEntries(page)
   await expect(entries).toHaveCount(1)
   await expect(entries.first()).toContainText('Tribu : Peul')
   await expect(entries.first()).not.toContainText('Prénom')

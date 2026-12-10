@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { updateUnionAction } from '@/app/actions/union-actions'
 import { loadUnionForm } from '@/app/tree/[id]/union/[unionId]/load-union'
 import { UnionWriteRefusal } from '@/app/tree/[id]/union/[unionId]/union-write-refusal'
@@ -8,6 +7,9 @@ import type { UnionDetails } from '@/core/use-cases/union-views'
 import { UnionForm } from '@/presentation/components/forms/union-form'
 import { memberOption, unionFormValues, UPDATE_UNION_SUBMIT } from '@/presentation/forms/union-form'
 import { unionHref } from '@/presentation/mappers/union-view-models'
+import type { Route } from 'next'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
+import { treeLinkOf } from '@/presentation/navigation/breadcrumbs'
 
 type EditUnionPageProps = Readonly<{ params: Promise<{ id: string; unionId: string }> }>
 
@@ -28,9 +30,11 @@ function EditUnion({ form, union }: EditUnionProps) {
   const target = { treeId: form.tree.id, unionId: union.id }
   return (
     <section aria-labelledby="edit-union-title" className="space-y-6">
-      <p>
-        <Link href={unionHref(target.treeId, target.unionId)}>Retour à l’union</Link>
-      </p>
+      <CollaboratorBreadcrumbs
+        tree={treeLinkOf(form.tree)}
+        between={[{ label: 'Union', href: unionHref(target.treeId, target.unionId) as Route }]}
+        current="Modifier l’union"
+      />
       <h1 id="edit-union-title" className="text-3xl font-bold">
         Modifier l’union
       </h1>

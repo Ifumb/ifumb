@@ -1,3 +1,4 @@
+import { treeTrail, type Crumb } from '@/presentation/navigation/breadcrumbs'
 import type { UnionPage } from '@/core/use-cases/get-union'
 import type { UnionView } from '@/core/use-cases/union-views'
 import type { SelectOption } from '@/presentation/components/ui/labelled-select'
@@ -27,7 +28,8 @@ export type UnionPageViewModel = {
   readonly title: string
   readonly typeLabel: string
   readonly datesLabel: string | null
-  readonly tree: { readonly name: string; readonly href: `/tree/${string}` }
+  /** The pages above the union: the tree's section, then the tree. */
+  readonly trail: readonly Crumb[]
   readonly parents: readonly MemberLink[]
   readonly children: readonly UnionChildViewModel[]
   /** Editing, deleting and linking children, for the owner only. */
@@ -47,7 +49,7 @@ export function toUnionPageViewModel(page: UnionPage): UnionPageViewModel {
     title: unionTitle(parents),
     typeLabel: UNION_TYPE_LABELS[union.type],
     datesLabel: unionDatesLabel(union.startDate, union.endDate),
-    tree: { name: tree.name, href: `/tree/${tree.id}` },
+    trail: treeTrail(tree),
     parents,
     children: union.children.map(({ person, filiation }) => ({
       ...memberLink(tree.id, person),

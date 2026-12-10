@@ -126,7 +126,7 @@ describe('union form configuration', () => {
 
 describe('union page view model', () => {
   const page: UnionPage = {
-    tree: { id: 'tree_1', name: 'Famille Diallo', isPublic: false },
+    tree: { id: 'tree_1', name: 'Famille Diallo', isPublic: false, inViewerTrees: true },
     union: {
       ...{ id: 'uni_1', type: 'MARRIAGE', startDate: dateOf('1955'), endDate: null },
       parents: [{ id: 'mbr_moussa', firstName: 'Moussa', lastName: 'Diallo' }],
@@ -147,7 +147,10 @@ describe('union page view model', () => {
       title: 'Union de Moussa Diallo',
       typeLabel: 'Mariage',
       datesLabel: 'depuis 1955',
-      tree: { name: 'Famille Diallo', href: '/tree/tree_1' },
+      trail: [
+        { label: 'Mes arbres', href: '/dashboard' },
+        { label: 'Famille Diallo', href: '/tree/tree_1' },
+      ],
       parents: [{ href: '/tree/tree_1/member/mbr_moussa', name: 'Moussa Diallo' }],
       children: [
         {

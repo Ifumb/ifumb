@@ -36,9 +36,10 @@
   .overlay-content label {
     @apply text-sm;
   }
-  .overlay-content > section > p:first-child:has(> a),
-  .overlay-content > article > header > p:first-child:has(> a) {
-    @apply sr-only;
+  /* A page opened over another one says where it sits with its title; « Fermer » takes the person
+     back, so its breadcrumb would only repeat the page underneath. */
+  .overlay-content .breadcrumbs {
+    @apply hidden;
   }
   .overlay-content ul:has(> li > a) {
     @apply gap-x-3 gap-y-2;

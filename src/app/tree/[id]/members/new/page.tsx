@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createMemberAction } from '@/app/actions/member-actions'
 import { canContribute } from '@/core/entities/tree'
@@ -10,6 +9,8 @@ import { MemberForm } from '@/presentation/components/forms/member-form'
 import { CREATE_MEMBER_SUBMIT, NEW_MEMBER_VALUES } from '@/presentation/forms/member-form'
 import { PrivateTreeView } from '@/presentation/views/private-tree-view'
 import { RestrictedTreeView } from '@/presentation/views/restricted-tree-view'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
+import { treeLinkOf } from '@/presentation/navigation/breadcrumbs'
 
 type NewMemberPageProps = Readonly<{ params: Promise<{ id: string }> }>
 
@@ -32,9 +33,10 @@ export default async function NewMemberPage({ params }: NewMemberPageProps) {
 function NewMember({ treeId, treeName }: Readonly<{ treeId: string; treeName: string }>) {
   return (
     <section aria-labelledby="new-member-title" className="space-y-6">
-      <p>
-        <Link href={`/tree/${treeId}`}>Retour à {treeName}</Link>
-      </p>
+      <CollaboratorBreadcrumbs
+        tree={treeLinkOf({ id: treeId, name: treeName })}
+        current="Ajouter un membre"
+      />
       <h1 id="new-member-title" className="text-3xl font-bold">
         Ajouter un membre
       </h1>

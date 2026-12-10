@@ -7,6 +7,8 @@ import type {
   CollaboratorsViewModel,
 } from '@/presentation/mappers/collaborator-view-models'
 import type { FormAction } from '@/presentation/forms/form-action'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
+import { treeLinkOf } from '@/presentation/navigation/breadcrumbs'
 
 type CollaboratorsProps = Readonly<{
   list: CollaboratorsViewModel
@@ -16,9 +18,10 @@ type CollaboratorsProps = Readonly<{
 export function CollaboratorsView({ list, sendInvitationAction }: CollaboratorsProps) {
   return (
     <section aria-labelledby="collaborators-title" className="space-y-8">
-      <p>
-        <Link href={`/tree/${list.treeId}`}>Retour à {list.treeName}</Link>
-      </p>
+      <CollaboratorBreadcrumbs
+        tree={treeLinkOf({ id: list.treeId, name: list.treeName })}
+        current="Collaborateurs"
+      />
       <h1 id="collaborators-title" className="text-3xl font-bold">
         Collaborateurs — {list.treeName}
       </h1>
@@ -26,7 +29,11 @@ export function CollaboratorsView({ list, sendInvitationAction }: CollaboratorsP
       {list.collaborators.length > 0 ? (
         <ol className="space-y-3">
           {list.collaborators.map((collaborator) => (
-            <CollaboratorItem key={collaborator.id} treeId={list.treeId} collaborator={collaborator} />
+            <CollaboratorItem
+              key={collaborator.id}
+              treeId={list.treeId}
+              collaborator={collaborator}
+            />
           ))}
         </ol>
       ) : (
@@ -50,12 +57,17 @@ function CollaboratorItem({ treeId, collaborator }: CollaboratorItemProps) {
       <div className="flex items-center gap-4">
         {collaborator.canChangeRole && (
           <ChangeRoleForm
-            action={changeCollaboratorRoleAction.bind(null, { treeId, invitationId: collaborator.id })}
+            action={changeCollaboratorRoleAction.bind(null, {
+              treeId,
+              invitationId: collaborator.id,
+            })}
             role={collaborator.role}
             collaboratorName={collaborator.displayName}
           />
         )}
-        <Link href={collaborator.revokeHref}>{`Révoquer l’accès de ${collaborator.displayName}`}</Link>
+        <Link
+          href={collaborator.revokeHref}
+        >{`Révoquer l’accès de ${collaborator.displayName}`}</Link>
       </div>
     </li>
   )

@@ -8,6 +8,7 @@ import type {
   PendingChangesViewModel,
 } from '@/presentation/mappers/pending-change-view-models'
 import type { ReviewResult } from '@/presentation/schemas/review-schema'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
 
 type PendingChangesProps = Readonly<{
   list: PendingChangesViewModel
@@ -33,9 +34,10 @@ export function PendingChangesView({ list, reviewResult, bulkResult }: PendingCh
   const pendingCount = list.items.filter((item) => item.isPending).length
   return (
     <section aria-labelledby="pending-title" className="space-y-6">
-      <p>
-        <Link href={list.treeHref}>Retour à {list.treeName}</Link>
-      </p>
+      <CollaboratorBreadcrumbs
+        tree={{ name: list.treeName, href: list.treeHref }}
+        current={list.canReview ? 'Modifications en attente' : 'Mes propositions'}
+      />
       <h1 id="pending-title" className="text-3xl font-bold">
         {list.canReview ? `Modifications en attente — ${list.treeName}` : 'Mes propositions'}
       </h1>

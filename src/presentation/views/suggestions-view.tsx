@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import {
   acceptSuggestionAction,
   computeSuggestionsAction,
@@ -10,6 +9,7 @@ import { RejectSuggestionForm } from '@/presentation/components/forms/reject-sug
 import { LocalDateTime } from '@/presentation/components/ui/local-date-time'
 import type { SuggestionItemViewModel } from '@/presentation/mappers/suggestion-view-models'
 import type { SuggestionResult } from '@/presentation/schemas/cross-tree-review-schema'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
 
 type SuggestionsViewProps = Readonly<{
   treeId: string
@@ -23,22 +23,32 @@ type SuggestionsViewProps = Readonly<{
 }>
 
 const RESULT_MESSAGES: Readonly<Record<SuggestionResult, string>> = {
-  accepted: 'Correspondance acceptée : demande de connexion envoyée au propriétaire de l’arbre cible.',
+  accepted:
+    'Correspondance acceptée : demande de connexion envoyée au propriétaire de l’arbre cible.',
   rejected: 'Suggestion rejetée.',
 }
 
-export function SuggestionsView({ treeId, treeName, treeHref, items, result }: SuggestionsViewProps) {
+export function SuggestionsView({
+  treeId,
+  treeName,
+  treeHref,
+  items,
+  result,
+}: SuggestionsViewProps) {
   return (
     <section aria-labelledby="suggestions-title" className="space-y-6">
-      <p>
-        <Link href={treeHref}>Retour à {treeName}</Link>
-      </p>
+      <CollaboratorBreadcrumbs
+        tree={{ name: treeName, href: treeHref }}
+        current="Suggestions inter-arbres"
+      />
       <h1 id="suggestions-title" className="text-3xl font-bold">
         Suggestions inter-arbres — {treeName}
       </h1>
       <p role="status">
         {result && `${RESULT_MESSAGES[result]} `}
-        {items.length > 0 ? `${items.length} suggestion(s) à traiter.` : 'Aucune suggestion à traiter.'}
+        {items.length > 0
+          ? `${items.length} suggestion(s) à traiter.`
+          : 'Aucune suggestion à traiter.'}
       </p>
       <ComputeSuggestionsForm action={computeSuggestionsAction.bind(null, treeId)} />
       {items.length > 0 && (
@@ -52,7 +62,10 @@ export function SuggestionsView({ treeId, treeName, treeHref, items, result }: S
   )
 }
 
-function SuggestionItem({ treeId, item }: Readonly<{ treeId: string; item: SuggestionItemViewModel }>) {
+function SuggestionItem({
+  treeId,
+  item,
+}: Readonly<{ treeId: string; item: SuggestionItemViewModel }>) {
   const target = { treeId, suggestionId: item.id }
   const itemLabel = `${item.targetMemberName}, arbre ${item.targetTreeName}`
   return (
@@ -64,8 +77,14 @@ function SuggestionItem({ treeId, item }: Readonly<{ treeId: string; item: Sugge
         {item.confidenceLabel} · <LocalDateTime iso={item.createdAtIso} />
       </p>
       <div className="flex flex-wrap gap-6 border-t border-earth-sand pt-3">
-        <AcceptSuggestionForm action={acceptSuggestionAction.bind(null, target)} itemLabel={itemLabel} />
-        <RejectSuggestionForm action={rejectSuggestionAction.bind(null, target)} itemLabel={itemLabel} />
+        <AcceptSuggestionForm
+          action={acceptSuggestionAction.bind(null, target)}
+          itemLabel={itemLabel}
+        />
+        <RejectSuggestionForm
+          action={rejectSuggestionAction.bind(null, target)}
+          itemLabel={itemLabel}
+        />
       </div>
     </li>
   )

@@ -95,7 +95,7 @@ describe('union children and union reads', () => {
       const result = await read('u_couple', EDITOR_ID)
 
       expect(result.ok && result.value).toMatchObject({
-        tree: { id: 'tree_diallo', name: 'Famille Diallo', isPublic: false },
+        tree: { id: 'tree_diallo', name: 'Famille Diallo', isPublic: false, inViewerTrees: true },
         union: {
           id: 'u_couple',
           type: 'MARRIAGE',

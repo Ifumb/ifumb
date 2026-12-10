@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { cache } from 'react'
 import { memberPhotoAction } from '@/app/actions/member-photo-actions'
 import { MemberWriteRefusal } from '@/app/tree/[id]/member/[memberId]/member-write-refusal'
@@ -12,6 +11,9 @@ import { MemberPortrait } from '@/presentation/components/ui/member-portrait'
 import { PHOTO_STORAGE_UNAVAILABLE_MESSAGE } from '@/presentation/errors/member-photo-messages'
 import { toPortrait } from '@/presentation/mappers/portrait'
 import { memberLink } from '@/presentation/mappers/union-view-models'
+import type { Route } from 'next'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
+import { treeLinkOf } from '@/presentation/navigation/breadcrumbs'
 
 type MemberPhotoPageProps = Readonly<{ params: Promise<{ id: string; memberId: string }> }>
 
@@ -39,9 +41,11 @@ function MemberPhoto({ form }: Readonly<{ form: MemberPhotoFormData }>) {
   const portrait = toPortrait(form.member, form.member.photoUrl, configuredMemberPhotoSource())
   return (
     <section aria-labelledby="member-photo-title" className="space-y-6">
-      <p>
-        <Link href={href}>Retour à la fiche de {name}</Link>
-      </p>
+      <CollaboratorBreadcrumbs
+        tree={treeLinkOf(form.tree)}
+        between={[{ label: name, href: href as Route }]}
+        current="Photo"
+      />
       <h1 id="member-photo-title" className="text-3xl font-bold">
         Photo de {name}
       </h1>

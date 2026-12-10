@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import {
   approveConnectionRequestAction,
   refuseConnectionRequestAction,
@@ -8,6 +7,7 @@ import { RefuseConnectionRequestForm } from '@/presentation/components/forms/ref
 import { LocalDateTime } from '@/presentation/components/ui/local-date-time'
 import type { ConnectionRequestItemViewModel } from '@/presentation/mappers/connection-request-view-models'
 import type { ConnectionRequestResult } from '@/presentation/schemas/cross-tree-review-schema'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
 
 type ConnectionRequestsViewProps = Readonly<{
   treeId: string
@@ -32,9 +32,10 @@ export function ConnectionRequestsView({
 }: ConnectionRequestsViewProps) {
   return (
     <section aria-labelledby="connection-requests-title" className="space-y-6">
-      <p>
-        <Link href={treeHref}>Retour à {treeName}</Link>
-      </p>
+      <CollaboratorBreadcrumbs
+        tree={{ name: treeName, href: treeHref }}
+        current="Demandes de connexion"
+      />
       <h1 id="connection-requests-title" className="text-3xl font-bold">
         Demandes de connexion — {treeName}
       </h1>

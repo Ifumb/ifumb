@@ -11,6 +11,7 @@ import type {
   AuditLogViewModel,
 } from '@/presentation/mappers/audit-log-view-models'
 import { AUDIT_LOG_PARAMS as P } from '@/presentation/schemas/audit-log-schema'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
 
 type LogProps = Readonly<{ log: AuditLogViewModel }>
 
@@ -23,16 +24,17 @@ const TONE_CLASS_NAMES: Readonly<Record<AuditTone, string>> = {
 export function AuditLogView({ log }: LogProps) {
   return (
     <section aria-labelledby="history-title" className="space-y-6">
-      <p>
-        <Link href={log.treeHref}>Retour à {log.treeName}</Link>
-      </p>
+      <CollaboratorBreadcrumbs
+        tree={{ name: log.treeName, href: log.treeHref }}
+        current="Journal"
+      />
       <h1 id="history-title" className="text-3xl font-bold">
         Journal — {log.treeName}
       </h1>
       <AuditLogFilters log={log} />
       <p role="status">{log.status}</p>
       {log.entries.length > 0 && (
-        <ol className="space-y-3">
+        <ol aria-label="Entrées du journal" className="space-y-3">
           {log.entries.map((entry) => (
             <AuditEntryItem key={entry.id} entry={entry} />
           ))}

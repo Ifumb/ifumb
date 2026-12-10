@@ -15,8 +15,7 @@ const NARROW_PHONE_WIDTH = 360
  * - a card of the family graph, whose size follows the zoom the person chooses;
  * - a checkbox or radio, whose whole label is clickable;
  * - the skip link, off screen until focused;
- * - the React Flow credit, owned by the library;
- * - « Retour à … » links, replaced by the breadcrumb in lot 5 of the mobile audit.
+ * - the React Flow credit, owned by the library.
  */
 async function smallTouchTargets(page: Page, minimum: number) {
   return page.evaluate((min) => {
@@ -28,7 +27,6 @@ async function smallTouchTargets(page: Page, minimum: number) {
       if (target.closest('.react-flow__node')) return true
       if (target.matches('input[type=checkbox], input[type=radio]'))
         return !!target.closest('label') || !!target.id
-      if (/^Retour à /.test(target.textContent?.trim() ?? '')) return true
       const container =
         target.parentElement?.closest('p, li, dd, dt, label, td') ?? target.parentElement
       const line = container?.textContent?.replace(/\s+/g, ' ').trim() ?? ''

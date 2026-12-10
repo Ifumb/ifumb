@@ -10,6 +10,7 @@ import {
 import { seedMember } from '@tests/support/seed-family'
 import { seedAcceptedInvitation } from '@tests/support/seed-invitations'
 import { seedTree } from '@tests/support/seed-trees'
+import { journalEntries } from '@tests/e2e/support/journal'
 
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true })
@@ -55,7 +56,7 @@ test('the owner adds a photo, which the history records, then removes it', async
   await expect(page.getByRole('button', { name: 'Retirer la photo' })).toHaveCount(0)
 
   await page.goto(`/tree/${treeId}/history?action=MEMBER_UPDATED`)
-  const entries = page.getByRole('main').locator('ol > li')
+  const entries = journalEntries(page)
   await expect(entries).toHaveCount(2)
   await expect(entries.first()).toContainText('Photo')
   await expect(page.getByRole('main')).not.toContainText('storage/v1')

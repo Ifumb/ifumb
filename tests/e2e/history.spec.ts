@@ -9,6 +9,7 @@ import {
 import { seedAuditEntries } from '@tests/support/seed-audit-log'
 import { seedAcceptedInvitation } from '@tests/support/seed-invitations'
 import { seedTree } from '@tests/support/seed-trees'
+import { journalEntries } from '@tests/e2e/support/journal'
 
 const at = (minutes: number) => new Date(Date.UTC(2026, 2, 1, 9, minutes))
 
@@ -37,7 +38,7 @@ async function seedHistory(page: Page) {
 }
 
 // Entries are the items of the ordered list; their changes are nested lists of their own.
-const entries = (page: Page) => page.getByRole('main').locator('ol > li')
+const entries = journalEntries
 
 test('the owner reads the history from the tree page, with honest changes', async ({ page }) => {
   const { treeId } = await seedHistory(page)

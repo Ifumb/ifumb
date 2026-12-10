@@ -124,6 +124,17 @@
     @apply text-gray-300;
   }
   .breadcrumbs-current {
-    @apply min-w-0 flex-1 truncate text-sm font-semibold text-gray-800;
+    @apply min-w-0 flex-1 truncate text-sm font-semibold text-gray-800 phone:flex-initial;
+  }
+  /* On a phone, the steps between the first and the current page give way first: the page the
+     person is on keeps its name, the steps above it are cut short. */
+  .breadcrumbs li:not(:first-child, .breadcrumbs-current) {
+    @apply phone:shrink-[100];
+  }
+  .breadcrumbs li:not(:first-child) > a {
+    @apply phone:min-w-0 phone:shrink;
+  }
+  .breadcrumbs a > span {
+    @apply min-w-0 truncate;
   }
 }

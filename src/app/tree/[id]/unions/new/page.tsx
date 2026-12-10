@@ -7,6 +7,8 @@ import type { UnionForm as UnionFormData } from '@/core/use-cases/get-union-form
 import { UnionForm } from '@/presentation/components/forms/union-form'
 import { CREATE_UNION_SUBMIT, memberOption, newUnionValues } from '@/presentation/forms/union-form'
 import { parseNewUnionParent } from '@/presentation/schemas/union-form-schema'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
+import { treeLinkOf } from '@/presentation/navigation/breadcrumbs'
 
 type NewUnionPageProps = Readonly<{
   params: Promise<{ id: string }>
@@ -25,12 +27,9 @@ export default async function NewUnionPage({ params, searchParams }: NewUnionPag
 type NewUnionProps = Readonly<{ form: UnionFormData; parentId: string | null }>
 
 function NewUnion({ form, parentId }: NewUnionProps) {
-  const treeHref = `/tree/${form.tree.id}` as const
   return (
     <section aria-labelledby="new-union-title" className="space-y-6">
-      <p>
-        <Link href={treeHref}>Retour à {form.tree.name}</Link>
-      </p>
+      <CollaboratorBreadcrumbs tree={treeLinkOf(form.tree)} current="Créer une union" />
       <h1 id="new-union-title" className="text-3xl font-bold">
         Créer une union
       </h1>

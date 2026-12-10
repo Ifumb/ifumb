@@ -7,6 +7,7 @@ import {
   test,
 } from '@tests/e2e/support/fixtures'
 import { seedAcceptedInvitation } from '@tests/support/seed-invitations'
+import { journalEntries } from '@tests/e2e/support/journal'
 
 async function createTree(page: Page, name: string, visibility = 'Privé') {
   await page.goto('/trees/new')
@@ -36,7 +37,7 @@ test('a new user creates a first tree from the empty dashboard', async ({ page }
 
   await expect(page.getByRole('heading', { level: 1, name: 'Famille Diallo' })).toBeVisible()
   await page.getByRole('link', { name: 'Journal de l’arbre' }).click()
-  await expect(page.getByRole('main').locator('ol > li')).toContainText(['Arbre créé'])
+  await expect(journalEntries(page)).toContainText(['Arbre créé'])
   await page.goto('/dashboard')
   await expect(page.getByRole('link', { name: 'Famille Diallo' })).toBeVisible()
 })
@@ -59,7 +60,7 @@ test('the owner edits a tree, clears its description, and the history shows only
   await expect(page.getByRole('status').filter({ hasText: 'Aucune modification' })).toBeVisible()
 
   await page.goto(`/tree/${treeId}/history?action=TREE_UPDATED`)
-  const entries = page.getByRole('main').locator('ol > li')
+  const entries = journalEntries(page)
   await expect(entries).toHaveCount(1)
   await expect(entries.first()).toContainText('Description : Du Fouta Djallon')
   await expect(entries.first()).toContainText('Visibilité : Privé')

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: UnionPageProps): Promise<Meta
   const view = toUnionPageViewModel(result.value)
   return {
     title: view.title,
-    description: `${view.typeLabel} dans l’arbre ${view.tree.name}.`,
+    description: `${view.typeLabel} dans l’arbre ${result.value.tree.name}.`,
     robots: { index: result.value.tree.isPublic },
   }
 }

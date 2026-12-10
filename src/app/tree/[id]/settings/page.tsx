@@ -11,6 +11,8 @@ import { TreeForm } from '@/presentation/components/forms/tree-form'
 import { UPDATE_TREE_SUBMIT } from '@/presentation/forms/tree-form'
 import { PrivateTreeView } from '@/presentation/views/private-tree-view'
 import { RestrictedTreeView } from '@/presentation/views/restricted-tree-view'
+import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
+import { treeLinkOf } from '@/presentation/navigation/breadcrumbs'
 
 type SettingsPageProps = Readonly<{ params: Promise<{ id: string }> }>
 
@@ -31,9 +33,7 @@ function TreeSettings({ settings }: Readonly<{ settings: TreeSettings }>) {
   const { id, name, description, visibility } = settings
   return (
     <section aria-labelledby="tree-settings-title" className="space-y-6">
-      <p>
-        <Link href={`/tree/${id}`}>Retour à {name}</Link>
-      </p>
+      <CollaboratorBreadcrumbs tree={treeLinkOf({ id, name })} current="Modifier l’arbre" />
       <h1 id="tree-settings-title" className="text-3xl font-bold">
         Modifier l’arbre
       </h1>
