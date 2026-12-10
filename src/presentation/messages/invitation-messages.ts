@@ -2,6 +2,7 @@ import type { ChangeCollaboratorRoleError } from '@/core/use-cases/change-collab
 import type { RespondToInvitationError } from '@/core/use-cases/respond-to-invitation'
 import type { RevokeInvitationError } from '@/core/use-cases/revoke-invitation'
 import type { SendInvitationError } from '@/core/use-cases/send-invitation'
+import { TREE_ACCESS_ERRORS } from '@/presentation/messages/common-messages'
 
 export const INVITATION_SENT_MESSAGE = 'Invitation envoyée.'
 export const ROLE_CHANGED_MESSAGE = 'Rôle modifié.'
@@ -13,9 +14,7 @@ type InvitationErrorKind =
   | RevokeInvitationError['kind']
 
 export const INVITATION_ERRORS: Readonly<Record<InvitationErrorKind, string>> = {
-  TREE_NOT_FOUND: 'Cet arbre n’existe plus.',
-  AUTHENTICATION_REQUIRED: 'Votre session a expiré. Reconnectez-vous puis réessayez.',
-  ACCESS_DENIED: 'Vous n’avez plus accès à cet arbre.',
+  ...TREE_ACCESS_ERRORS,
   TREE_MANAGEMENT_FORBIDDEN: 'Seul le propriétaire peut gérer les collaborateurs de cet arbre.',
   INVALID_EMAIL: 'Adresse email invalide.',
   ALREADY_COLLABORATOR: 'Cette personne collabore déjà sur cet arbre.',

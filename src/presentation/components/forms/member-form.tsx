@@ -1,11 +1,11 @@
 'use client'
 
 import { useActionState, useState, type ReactNode } from 'react'
+import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { CheckboxField } from '@/presentation/components/forms/checkbox-field'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
 import { PartialDateField } from '@/presentation/components/forms/partial-date-field'
 import { SelectField } from '@/presentation/components/forms/select-field'
-import { StatusMessage } from '@/presentation/components/forms/status-message'
 import { TextAreaField } from '@/presentation/components/forms/text-area-field'
 import { TextField } from '@/presentation/components/forms/text-field'
 import { FormTabs } from '@/presentation/components/ui/form-tabs'
@@ -52,6 +52,7 @@ export function MemberForm({ action, initialValues, submit }: MemberFormProps) {
     return result
   }
   const [state, formAction, pending] = useActionState(submitMember, INITIAL_FORM_STATE)
+  useActionToasts(state, SUCCESS_ONLY)
   const section = {
     values: { ...initialValues, ...state.values },
     errorOf: (name: string) => state.fieldErrors?.[name]?.[0],
@@ -63,7 +64,6 @@ export function MemberForm({ action, initialValues, submit }: MemberFormProps) {
         fields={MEMBER_FORM_FIELDS}
         onFieldFocus={(name) => setTab(memberFieldTab(name))}
       />
-      <StatusMessage message={state.status === 'success' ? state.message : undefined} />
       <FormTabs
         selected={tab}
         onSelect={setTab}

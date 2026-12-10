@@ -44,9 +44,17 @@ const memberLinks = (page: Page) => page.locator('.react-flow__node-member').get
 /** A custom listbox (module: graph tools parity): its options portal to `document.body`, outside
  * whichever popover its combobox button sits in — scoped by the listbox's own accessible name
  * (not just "option", which a neighbouring native `<select>`'s `<option>`s also expose). */
-async function selectGraphToolOption(page: Page, panel: Locator, label: string, optionLabel: string) {
+async function selectGraphToolOption(
+  page: Page,
+  panel: Locator,
+  label: string,
+  optionLabel: string,
+) {
   await panel.getByLabel(label).click()
-  await page.getByRole('listbox', { name: label }).getByRole('option', { name: optionLabel, exact: true }).click()
+  await page
+    .getByRole('listbox', { name: label })
+    .getByRole('option', { name: optionLabel, exact: true })
+    .click()
 }
 
 /** Chemin de parenté and Ancêtres communs are floating popovers (module: graph tools parity),
@@ -126,9 +134,9 @@ test('the kinship path names the relation and puts its people forward', async ({
   await expect(panel.getByRole('status')).toContainText(
     'Pour Awa Diallo, Ibrahima Sow est : petit-fils.',
   )
-  await expect(panel.getByRole('list', { name: 'Étapes du chemin' }).getByRole('listitem')).toHaveText(
-    ['Awa Diallo', 'Fatou Sow', 'Ibrahima Sow'],
-  )
+  await expect(
+    panel.getByRole('list', { name: 'Étapes du chemin' }).getByRole('listitem'),
+  ).toHaveText(['Awa Diallo', 'Fatou Sow', 'Ibrahima Sow'])
   await expect(page.locator(`[data-id="member_${ids.moussa}"]`)).toHaveAttribute('inert')
   await expect(page.locator(`[data-id="member_${ids.fatou}"]`)).not.toHaveAttribute('inert')
   await expectNoAccessibilityViolations(page)
@@ -141,7 +149,9 @@ test('the kinship path names the relation and puts its people forward', async ({
   await expect(panel.getByRole('status')).toHaveCount(0)
   await panel.getByLabel('Membre B').click()
   await expect(
-    page.getByRole('listbox', { name: 'Membre B' }).getByRole('option', { name: 'Fatou Sow', exact: true }),
+    page
+      .getByRole('listbox', { name: 'Membre B' })
+      .getByRole('option', { name: 'Fatou Sow', exact: true }),
   ).toHaveCount(0)
   await page.keyboard.press('Escape')
 
@@ -200,4 +210,20 @@ test('a private tree names nobody through the tools, and unknown members are a 4
 
   const response = await page.goto(`/tree/${treeId}/graph?view=lineage&member=unknown-member`)
   expect(response?.status()).toBe(404)
+})
+
+test('a failed computation is told by an error toast that stays until it is closed', async ({
+  page,
+}) => {
+  const { treeId } = await seedFourGenerations(page)
+  await page.route('**/graph/kinship?*', (route) => route.fulfill({ status: 503, body: '{}' }))
+  await page.goto(`/tree/${treeId}/graph`)
+
+  await useKinshipPanel(page, 'Fatou Sow', 'Ibrahima Sow')
+
+  const toast = page.getByRole('alert').filter({ hasText: 'Erreur lors du calcul du chemin' })
+  await expect(toast).toBeVisible()
+  await expectNoAccessibilityViolations(page)
+  await toast.getByRole('button', { name: 'Fermer le message' }).click()
+  await expect(toast).toHaveCount(0)
 })

@@ -1,0 +1,50 @@
+@layer utilities {
+  /* Above the graph controls on a phone, under the header on a wide screen. */
+  .toast-region {
+    @apply pointer-events-none fixed inset-x-4 bottom-above-graph-controls z-50 flex flex-col gap-2 wide:inset-x-auto wide:bottom-auto wide:right-4 wide:top-[calc(var(--spacing-site-header)+1rem)] wide:w-96;
+  }
+  .toast-stack {
+    @apply flex flex-col gap-2;
+  }
+  .toast {
+    @apply pointer-events-auto relative flex items-start gap-3 rounded-md border-2 bg-white py-2 pl-4 pr-2 text-sm font-medium shadow-lg motion-safe:animate-[toast-in_200ms_ease-out];
+  }
+  .toast > [aria-hidden] {
+    @apply pt-2;
+  }
+  .toast-success {
+    @apply border-forest text-forest;
+  }
+  .toast-error {
+    @apply border-brand-dark text-brand-dark;
+  }
+  .toast-message {
+    @apply min-w-0 flex-1 py-2;
+  }
+  .toast-close {
+    @apply text-current;
+  }
+  /* The lifetime of a success toast: nothing to see, its animation only counts the time, so the
+     reduced-motion rule of globals.css, which shortens every animation, must not shorten it. */
+  .toast-timer {
+    @apply absolute size-0 animate-[toast-life_linear_forwards];
+    animation-duration: var(--toast-lifetime) !important;
+  }
+  .toast:hover .toast-timer,
+  .toast:focus-within .toast-timer {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes toast-life {
+  to {
+    opacity: 0;
+  }
+}

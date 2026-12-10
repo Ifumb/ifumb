@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TREE_DESCRIPTION_MAX_LENGTH, TREE_NAME_MAX_LENGTH } from '@/core/entities/tree'
-import { UPDATE_TREE_ERRORS } from '@/presentation/errors/tree-error-messages'
+import { UPDATE_TREE_ERRORS } from '@/presentation/messages/tree-messages'
 import { TREE_FORM_FIELDS, VISIBILITY_OPTIONS } from '@/presentation/forms/tree-form'
 import { treeFormSchema } from '@/presentation/schemas/tree-form-schema'
 

@@ -1,9 +1,9 @@
 'use client'
 
 import { useActionState } from 'react'
+import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
 import { RadioGroupField } from '@/presentation/components/forms/radio-group-field'
-import { StatusMessage } from '@/presentation/components/forms/status-message'
 import { TextAreaField } from '@/presentation/components/forms/text-area-field'
 import { TextField } from '@/presentation/components/forms/text-field'
 import { Button } from '@/presentation/components/ui/button'
@@ -28,10 +28,10 @@ type TreeFormProps = Readonly<{
 /** Creates or edits a tree; after an error, the form keeps what was typed. */
 export function TreeForm({ action, initialValues, submit }: TreeFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE)
+  useActionToasts(state, SUCCESS_ONLY)
   return (
     <form action={formAction} noValidate className="max-w-2xl space-y-5">
       <FormErrorSummary state={state} fields={TREE_FORM_FIELDS} />
-      <StatusMessage message={state.status === 'success' ? state.message : undefined} />
       <TreeFields state={state} values={{ ...initialValues, ...state.values }} />
       <Button type="submit" loading={pending}>
         {pending ? submit.pendingLabel : submit.label}

@@ -29,6 +29,13 @@ export default defineConfig([
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
+  // reason: everything the server reports goes through the `Logger` port, so the team reads one
+  // JSON shape in the logs; its console implementation is the only place allowed to print.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/infrastructure/logging/console-logger.ts'],
+    rules: { 'no-console': 'error' },
+  },
   globalIgnores([
     '.next/**',
     'out/**',

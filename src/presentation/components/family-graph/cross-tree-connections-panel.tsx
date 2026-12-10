@@ -11,9 +11,11 @@ import { usePopoverDismissal } from '@/presentation/components/family-graph/use-
 import { Icon } from '@/presentation/components/ui/icon'
 import type { CrossTreeLinkItemViewModel } from '@/presentation/mappers/cross-tree-link-view-models'
 import type { SuggestionItemViewModel } from '@/presentation/mappers/suggestion-view-models'
-
-const COMPUTE_ERROR_MESSAGE = 'Erreur lors du calcul. Réessayez.'
-const ACTION_ERROR_MESSAGE = 'Erreur inattendue.'
+import { toasts } from '@/presentation/feedback/toast-store'
+import {
+  COMPUTATION_FAILED_MESSAGE,
+  UNEXPECTED_ERROR_MESSAGE,
+} from '@/presentation/messages/common-messages'
 
 type ConnectionsResponse = {
   readonly suggestions: readonly SuggestionItemViewModel[]
@@ -22,16 +24,9 @@ type ConnectionsResponse = {
 
 type CrossTreeConnectionsPanelProps = Readonly<{ treeId: string }>
 
-function withoutKey(
-  record: Readonly<Record<string, string>>,
-  key: string,
-): Readonly<Record<string, string>> {
-  return Object.fromEntries(Object.entries(record).filter(([entry]) => entry !== key))
-}
-
 /**
  * The legacy "Connexions" panel (module: graph tools parity): a floating popover, brand-coloured
- * like Chemin and Ancêtres — see `kinship-panel.tsx`. Unlike those two, this one writes (compute,
+ * like Chemin — see `pair-tool-panel.tsx`; a failure is told by an error toast. Unlike those two, this one writes (compute,
  * accept, reject), so it only renders for a viewer who can contribute to the tree (`GraphToolsView`
  * decides that, not this component).
  */
@@ -43,8 +38,6 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
   const [links, setLinks] = useState<readonly CrossTreeLinkItemViewModel[]>([])
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set())
   const [actionLoading, setActionLoading] = useState<string | null>(null)
-  const [actionErrors, setActionErrors] = useState<Readonly<Record<string, string>>>({})
-  const [computeError, setComputeError] = useState<string | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState(UNMEASURED_PANEL_POSITION)
@@ -70,19 +63,15 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
 
   async function compute() {
     setLoading(true)
-    setComputeError(null)
     try {
       const response = await fetch(`/api/tree/${treeId}/graph/connections/compute`, {
         method: 'POST',
       })
-      if (!response.ok) {
-        setComputeError(COMPUTE_ERROR_MESSAGE)
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
       await loadConnections()
       setComputed(true)
     } catch {
-      setComputeError(COMPUTE_ERROR_MESSAGE)
+      toasts.show('error', COMPUTATION_FAILED_MESSAGE)
     } finally {
       setLoading(false)
     }
@@ -90,18 +79,14 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
 
   async function resolve(id: string, decision: 'accept' | 'reject') {
     setActionLoading(id)
-    setActionErrors((errors) => withoutKey(errors, id))
     try {
       const response = await fetch(`/api/tree/${treeId}/graph/connections/${id}/${decision}`, {
         method: 'POST',
       })
-      if (!response.ok) {
-        setActionErrors((errors) => ({ ...errors, [id]: ACTION_ERROR_MESSAGE }))
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
       setDismissed((prev) => new Set([...prev, id]))
     } catch {
-      setActionErrors((errors) => ({ ...errors, [id]: ACTION_ERROR_MESSAGE }))
+      toasts.show('error', UNEXPECTED_ERROR_MESSAGE)
     } finally {
       setActionLoading(null)
     }
@@ -112,8 +97,6 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
     setComputed(false)
     setSuggestions([])
     setDismissed(new Set())
-    setActionErrors({})
-    setComputeError(null)
   }, [])
 
   usePopoverDismissal(open, buttonRef, panelRef, close)
@@ -165,11 +148,6 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
             >
               {loading ? 'Recherche…' : 'Chercher des connexions'}
             </button>
-            {computeError && (
-              <p role="alert" className="text-xs text-brand-dark">
-                {computeError}
-              </p>
-            )}
 
             {links.length > 0 && (
               <div className="space-y-1.5">
@@ -208,7 +186,6 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
                         key={suggestion.id}
                         suggestion={suggestion}
                         busy={actionLoading === suggestion.id}
-                        error={actionErrors[suggestion.id]}
                         onAccept={() => resolve(suggestion.id, 'accept')}
                         onReject={() => resolve(suggestion.id, 'reject')}
                       />
@@ -227,12 +204,11 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
 type SuggestionCardProps = Readonly<{
   suggestion: SuggestionItemViewModel
   busy: boolean
-  error: string | undefined
   onAccept: () => void
   onReject: () => void
 }>
 
-function SuggestionCard({ suggestion, busy, error, onAccept, onReject }: SuggestionCardProps) {
+function SuggestionCard({ suggestion, busy, onAccept, onReject }: SuggestionCardProps) {
   return (
     <li className="space-y-2 rounded-lg bg-earth-ivory p-2.5">
       <div className="flex items-center justify-between gap-1">
@@ -246,11 +222,6 @@ function SuggestionCard({ suggestion, busy, error, onAccept, onReject }: Suggest
         <span className="mx-1 text-gray-600">↔</span>
         <span className="font-medium text-gray-800">{suggestion.targetMemberName}</span>
       </p>
-      {error && (
-        <p role="alert" className="text-[10px] text-brand-dark">
-          {error}
-        </p>
-      )}
       <div className="flex gap-1.5">
         <button
           type="button"

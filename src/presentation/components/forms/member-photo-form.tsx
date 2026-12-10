@@ -1,13 +1,13 @@
 'use client'
 
 import { useActionState } from 'react'
+import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { FieldError } from '@/presentation/components/forms/field-error'
 import { FieldHint } from '@/presentation/components/forms/field-hint'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
-import { StatusMessage } from '@/presentation/components/forms/status-message'
 import { fieldId } from '@/presentation/components/forms/text-field'
 import { Button } from '@/presentation/components/ui/button'
-import { PHOTO_FIELD, PHOTO_HINT } from '@/presentation/errors/member-photo-messages'
+import { PHOTO_FIELD, PHOTO_HINT } from '@/presentation/messages/member-photo-messages'
 import type { FormAction } from '@/presentation/forms/form-action'
 import { INITIAL_FORM_STATE } from '@/presentation/forms/form-state'
 
@@ -24,10 +24,10 @@ const INPUT_CLASS_NAME = [
  */
 export function MemberPhotoForm({ action, hasPhoto }: MemberPhotoFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE)
+  useActionToasts(state, SUCCESS_ONLY)
   return (
     <form action={formAction} noValidate className="max-w-xl space-y-4">
       <FormErrorSummary state={state} fields={[PHOTO_FIELD]} />
-      <StatusMessage message={state.status === 'success' ? state.message : undefined} />
       <PhotoFileField error={state.fieldErrors?.[PHOTO_FIELD.name]?.[0]} />
       <div className="flex flex-wrap gap-4">
         <Button type="submit" name="intent" value="save" loading={pending}>

@@ -6,6 +6,7 @@ import type { PhotoStorage } from '@/core/use-cases/ports/photo-storage'
 import { RemoveMemberPhotoUseCase } from '@/core/use-cases/remove-member-photo'
 import { businessWritesEnabled } from '@/infrastructure/config/business-writes'
 import { lazy } from '@/infrastructure/di/lazy'
+import { appLogger } from '@/infrastructure/logging/console-logger'
 import { SupabasePhotoStorage } from '@/infrastructure/storage/supabase-photo-storage'
 
 /**
@@ -20,6 +21,7 @@ export const configuredPhotoStorage = lazy((): PhotoStorage | null => {
     projectUrl,
     serviceRoleKey,
     writesEnabled: businessWritesEnabled(),
+    logger: appLogger,
   })
 })
 

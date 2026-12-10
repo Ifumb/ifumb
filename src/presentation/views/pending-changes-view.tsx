@@ -2,7 +2,9 @@ import Link from 'next/link'
 import { approvePendingChangeAction, rejectPendingChangeAction } from '@/app/actions/review-actions'
 import { ApproveChangeForm } from '@/presentation/components/forms/approve-change-form'
 import { RejectChangeForm } from '@/presentation/components/forms/reject-change-form'
+import { FlashToast } from '@/presentation/components/feedback/flash-toast'
 import { LocalDateTime } from '@/presentation/components/ui/local-date-time'
+import { REVIEW_RESULT_MESSAGES } from '@/presentation/messages/pending-change-messages'
 import type {
   PendingChangeItemViewModel,
   PendingChangesViewModel,
@@ -13,8 +15,8 @@ import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/co
 type PendingChangesProps = Readonly<{
   list: PendingChangesViewModel
   /** Named in the URL by `approvePendingChangeAction`/`rejectPendingChangeAction` on success —
-   * the item they resolved has just left this very list, so the confirmation lives here instead,
-   * in a region that survives that change. */
+   * the item they resolved has just left this very list, so the confirmation is raised here
+   * instead, as a toast that survives that change. */
   reviewResult: ReviewResult | null
   bulkResult?: string | null
 }>
@@ -22,11 +24,6 @@ type PendingChangesProps = Readonly<{
 const STATUS_CLASS_NAMES: Readonly<Record<string, string>> = {
   true: 'bg-accent-light text-foreground',
   false: 'bg-earth-sand text-foreground',
-}
-
-const REVIEW_RESULT_MESSAGES: Readonly<Record<ReviewResult, string>> = {
-  approved: 'Modification approuvée et appliquée à l’arbre.',
-  rejected: 'Modification rejetée.',
 }
 
 // reason: le JSX garde ensemble la structure sémantique, ses libellés et les états de ce composant.
@@ -41,11 +38,9 @@ export function PendingChangesView({ list, reviewResult, bulkResult }: PendingCh
       <h1 id="pending-title" className="text-3xl font-bold">
         {list.canReview ? `Modifications en attente — ${list.treeName}` : 'Mes propositions'}
       </h1>
-      <p role="status">
-        {list.canReview && bulkResult && `${bulkResult} `}
-        {reviewResult && `${REVIEW_RESULT_MESSAGES[reviewResult]} `}
-        {list.status}
-      </p>
+      {list.canReview && <FlashToast message={bulkResult} />}
+      <FlashToast message={reviewResult && REVIEW_RESULT_MESSAGES[reviewResult]} />
+      <p role="status">{list.status}</p>
       {list.canReview && pendingCount > 1 && (
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <Link href={`/tree/${list.treeId}/pending/approve-all`}>Tout approuver</Link>

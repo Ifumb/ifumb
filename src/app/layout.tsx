@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import '@/app/globals.css'
 import { appBaseUrl } from '@/infrastructure/config/app-url'
+import { ToastRegion } from '@/presentation/components/feedback/toast-region'
 import {
   SITE_DESCRIPTION,
   SITE_LANGUAGE,
@@ -37,6 +38,7 @@ export default function RootLayout({ children, overlay }: RootLayoutProps) {
         </main>
         <AppFooter />
         {overlay}
+        <ToastRegion />
       </body>
     </html>
   )

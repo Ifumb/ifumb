@@ -1,4 +1,5 @@
 import 'server-only'
+import type { Logger } from '@/core/use-cases/ports/logger'
 import type { NormalizedPhoto } from '@/core/use-cases/ports/photo-processor'
 import type { PhotoStorage } from '@/core/use-cases/ports/photo-storage'
 import { BusinessWritesDisabledError } from '@/infrastructure/config/business-writes'
@@ -11,6 +12,7 @@ export type SupabasePhotoStorageConfig = {
   /** The service role key: server-side only, never logged. */
   readonly serviceRoleKey: string
   readonly writesEnabled: boolean
+  readonly logger: Logger
   readonly timeoutMs?: number
   readonly removalRetry?: RetryOptions
 }
@@ -57,7 +59,7 @@ export class SupabasePhotoStorage implements PhotoStorage {
       },
       body: Buffer.from(photo.bytes),
     })
-    if (!response.ok) throw reported('stored', new StorageRequestError(response.status))
+    if (!response.ok) throw this.reported('stored', new StorageRequestError(response.status))
     return `${this.publicBase}${path}`
   }
 
@@ -67,7 +69,7 @@ export class SupabasePhotoStorage implements PhotoStorage {
     const path = decodeURIComponent(url.slice(this.publicBase.length))
     const retry = this.config.removalRetry ?? DEFAULT_REMOVAL_RETRY
     await retryWithBackoff(() => this.deleteObject(path), isTransient, retry).catch((error) => {
-      throw reported('removed', error)
+      throw this.reported('removed', error)
     })
   }
 
@@ -95,16 +97,15 @@ export class SupabasePhotoStorage implements PhotoStorage {
   private assertWritesEnabled(): void {
     if (!this.config.writesEnabled) throw new BusinessWritesDisabledError()
   }
+
+  private reported(action: 'stored' | 'removed', error: unknown): unknown {
+    this.config.logger.error(`Member photo could not be ${action}`, error)
+    return error
+  }
 }
 
 /** Network failures, timeouts, throttling and server errors may clear up; refusals will not. */
 function isTransient(error: unknown): boolean {
   if (error instanceof StorageRequestError) return error.status === 429 || error.status >= 500
   return error instanceof TimeoutError || error instanceof TypeError
-}
-
-function reported(action: 'stored' | 'removed', error: unknown): unknown {
-  const reason = error instanceof Error ? error.message : 'unknown error'
-  console.error(`Member photo could not be ${action}: ${reason}`)
-  return error
 }

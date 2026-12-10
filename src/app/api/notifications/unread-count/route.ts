@@ -1,6 +1,6 @@
 import 'server-only'
-import { NextResponse } from 'next/server'
-import { currentUserOrNull } from '@/infrastructure/auth/current-user'
+import { viewerWithin } from '@/app/api/api-guards'
+import { fresh } from '@/app/api/api-responses'
 import { container } from '@/infrastructure/di/container'
 
 /**
@@ -9,14 +9,9 @@ import { container } from '@/infrastructure/di/container'
  * picks, since it holds no connection open.
  */
 export async function GET() {
-  const currentUser = await currentUserOrNull()
-  if (!currentUser) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 })
+  const viewer = await viewerWithin('notificationPollByUser')
+  if (!viewer.ok) return viewer.response
 
-  const allowed = await container.allowsAttempt([
-    { policy: 'notificationPollByUser', subject: currentUser.id },
-  ])
-  if (!allowed) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 })
-
-  const unreadCount = await container.getUnreadNotificationCount().execute(currentUser.id)
-  return NextResponse.json({ unreadCount }, { headers: { 'Cache-Control': 'no-store' } })
+  const unreadCount = await container.getUnreadNotificationCount().execute(viewer.id)
+  return fresh({ unreadCount })
 }

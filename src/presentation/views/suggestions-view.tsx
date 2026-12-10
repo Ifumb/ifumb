@@ -6,7 +6,9 @@ import {
 import { AcceptSuggestionForm } from '@/presentation/components/forms/accept-suggestion-form'
 import { ComputeSuggestionsForm } from '@/presentation/components/forms/compute-suggestions-form'
 import { RejectSuggestionForm } from '@/presentation/components/forms/reject-suggestion-form'
+import { FlashToast } from '@/presentation/components/feedback/flash-toast'
 import { LocalDateTime } from '@/presentation/components/ui/local-date-time'
+import { SUGGESTION_RESULT_MESSAGES } from '@/presentation/messages/cross-tree-messages'
 import type { SuggestionItemViewModel } from '@/presentation/mappers/suggestion-view-models'
 import type { SuggestionResult } from '@/presentation/schemas/cross-tree-review-schema'
 import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
@@ -17,16 +19,10 @@ type SuggestionsViewProps = Readonly<{
   treeHref: `/tree/${string}`
   items: readonly SuggestionItemViewModel[]
   /** Named in the URL by `acceptSuggestionAction`/`rejectSuggestionAction` on success — the item
-   * they resolved has just left this very list, so the confirmation lives here instead, in a
-   * region that survives that change (same pattern as `PendingChangesView`). */
+   * they resolved has just left this very list, so the confirmation is raised here instead, as a
+   * toast that survives that change (same pattern as `PendingChangesView`). */
   result: SuggestionResult | null
 }>
-
-const RESULT_MESSAGES: Readonly<Record<SuggestionResult, string>> = {
-  accepted:
-    'Correspondance acceptée : demande de connexion envoyée au propriétaire de l’arbre cible.',
-  rejected: 'Suggestion rejetée.',
-}
 
 export function SuggestionsView({
   treeId,
@@ -44,8 +40,8 @@ export function SuggestionsView({
       <h1 id="suggestions-title" className="text-3xl font-bold">
         Suggestions inter-arbres — {treeName}
       </h1>
+      <FlashToast message={result && SUGGESTION_RESULT_MESSAGES[result]} />
       <p role="status">
-        {result && `${RESULT_MESSAGES[result]} `}
         {items.length > 0
           ? `${items.length} suggestion(s) à traiter.`
           : 'Aucune suggestion à traiter.'}

@@ -124,14 +124,6 @@ function FamilyGraphCanvas({
             <GraphStatus nodes={graph.nodes} visible={visible} total={graph.memberCount} />
           </div>
           <div className="graph-result">{result}</div>
-          {(branches.error ?? pivot.error) && (
-            <p
-              role="alert"
-              className="absolute bottom-4 left-16 z-20 rounded bg-white p-3 text-brand-dark"
-            >
-              {branches.error ?? pivot.error}
-            </p>
-          )}
           <PivotProvider value={{ activate: pivot.activate }}>
             <CrossTreeBranchProvider
               value={{

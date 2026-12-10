@@ -6,16 +6,22 @@ import {
   CHANGE_PASSWORD_ERRORS,
   PASSWORD_CHANGED_MESSAGE,
   TOO_MANY_ATTEMPTS_MESSAGE,
-} from '@/presentation/errors/auth-error-messages'
+} from '@/presentation/messages/auth-messages'
 import {
   failed,
   failedAt,
+  entriesOf,
+  readEntries,
   succeeded,
-  textEntry,
-  validationFailed,
   type FormState,
 } from '@/presentation/forms/form-state'
 import { changePasswordSchema } from '@/presentation/schemas/change-password-schema'
+
+const CHANGE_PASSWORD_FORM = {
+  schema: changePasswordSchema,
+  entries: entriesOf(changePasswordSchema),
+  echoed: [],
+}
 
 export async function changePasswordAction(
   _previous: FormState,
@@ -23,12 +29,8 @@ export async function changePasswordAction(
 ): Promise<FormState> {
   const currentUser = await requireCurrentUser()
 
-  const parsed = changePasswordSchema.safeParse({
-    currentPassword: textEntry(formData, 'currentPassword'),
-    newPassword: textEntry(formData, 'newPassword'),
-    confirmPassword: textEntry(formData, 'confirmPassword'),
-  })
-  if (!parsed.success) return validationFailed(parsed.error)
+  const parsed = readEntries(formData, CHANGE_PASSWORD_FORM)
+  if (!parsed.ok) return parsed.state
 
   const allowed = await container.allowsAttempt([
     { policy: 'passwordChangeByUser', subject: currentUser.id },

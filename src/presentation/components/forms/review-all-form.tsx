@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useActionState } from 'react'
+import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
 import { TextAreaField } from '@/presentation/components/forms/text-area-field'
 import { Button } from '@/presentation/components/ui/button'
@@ -19,8 +20,14 @@ type ReviewAllFormProps = Readonly<{
 const FIELDS = [{ name: 'comment', label: 'Commentaire' }]
 
 /** The confirmation of a bulk decision: one explicit button, and a way back that changes nothing. */
-export function ReviewAllForm({ action, submitLabel, cancelHref, withComment }: ReviewAllFormProps) {
+export function ReviewAllForm({
+  action,
+  submitLabel,
+  cancelHref,
+  withComment,
+}: ReviewAllFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE)
+  useActionToasts(state, SUCCESS_ONLY)
   return (
     <form action={formAction} className="space-y-4">
       <FormErrorSummary state={state} fields={withComment ? FIELDS : []} />
@@ -38,7 +45,6 @@ export function ReviewAllForm({ action, submitLabel, cancelHref, withComment }: 
         </Button>
         <Link href={cancelHref}>Annuler et revenir aux propositions</Link>
       </div>
-      {state.status === 'success' && <p role="status">{state.message}</p>}
     </form>
   )
 }

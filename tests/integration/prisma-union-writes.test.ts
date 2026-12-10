@@ -15,7 +15,7 @@ import { PrismaUserRepository } from '@/infrastructure/persistence/prisma/prisma
 import { SystemClock } from '@/infrastructure/system/system-clock'
 import { UuidIdGenerator } from '@/infrastructure/system/uuid-id-generator'
 import { dateOf, memberId } from '@tests/support/family-fixtures'
-import { RecordingPendingChangeAlertMailer } from '@tests/support/fakes'
+import { RecordingLogger, RecordingPendingChangeAlertMailer } from '@tests/support/fakes'
 import { TEST_DATABASE_URL } from '@tests/support/test-database'
 
 const prisma = new PrismaClient({ adapter: new PrismaPg(TEST_DATABASE_URL) })
@@ -27,6 +27,7 @@ const deps = {
   users: new PrismaUserRepository(prisma),
   pendingChanges: new PrismaPendingChangeReader(prisma),
   mailer: new RecordingPendingChangeAlertMailer(),
+  logger: new RecordingLogger(),
   ids: new UuidIdGenerator(),
   clock: new SystemClock(),
 }

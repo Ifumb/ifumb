@@ -40,7 +40,7 @@ test('the card opens a persistent pivot banner that moves its generation window 
   // only reliable way to tell whether a member is actually drawn on the graph.
   const grandparentCard = page.getByRole('link', { name: 'Jean-Robert Mboumba', exact: true })
   const banner = page.getByRole('region', { name: 'Pivot : Nieto Boussougou' })
-  const status = page.getByRole('status')
+  const status = page.getByRole('main').getByRole('status')
   await expect(banner).toBeVisible()
   await expect(pivotButton).toHaveCount(0)
   await expect(grandparentCard).toHaveCount(0)

@@ -8,7 +8,7 @@ import { configuredMemberPhotoSource } from '@/infrastructure/config/member-phot
 import { container } from '@/infrastructure/di/container'
 import { MemberPhotoForm } from '@/presentation/components/forms/member-photo-form'
 import { MemberPortrait } from '@/presentation/components/ui/member-portrait'
-import { PHOTO_STORAGE_UNAVAILABLE_MESSAGE } from '@/presentation/errors/member-photo-messages'
+import { PHOTO_STORAGE_UNAVAILABLE_MESSAGE } from '@/presentation/messages/member-photo-messages'
 import { toPortrait } from '@/presentation/mappers/portrait'
 import { memberLink } from '@/presentation/mappers/union-view-models'
 import type { Route } from 'next'

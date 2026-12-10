@@ -46,6 +46,33 @@ export function succeeded(message: string): FormState {
   return { status: 'success', message }
 }
 
+/** The entries a form submits, how they are checked, and those safe to echo back on refusal. */
+export type EntryForm<T> = {
+  readonly schema: z.ZodType<T>
+  readonly entries: readonly string[]
+  /** Entries returned to the form when it is refused; every entry unless listed. Never a secret. */
+  readonly echoed?: readonly string[]
+}
+
+export type ReadEntries<T> =
+  | { readonly ok: true; readonly data: T; readonly values: Readonly<Record<string, string>> }
+  | { readonly ok: false; readonly state: FormState }
+
+/** Reads a form's text entries and checks them; what the person typed comes back when refused. */
+export function readEntries<T>(formData: FormData, form: EntryForm<T>): ReadEntries<T> {
+  const entered = Object.fromEntries(form.entries.map((name) => [name, textEntry(formData, name)]))
+  const echoed = form.echoed ?? form.entries
+  const values = Object.fromEntries(echoed.map((name) => [name, entered[name] ?? '']))
+  const parsed = form.schema.safeParse(entered)
+  if (!parsed.success) return { ok: false, state: validationFailed(parsed.error, values) }
+  return { ok: true, data: parsed.data, values }
+}
+
+/** The entries of a flat schema, in the order it declares them. */
+export function entriesOf(schema: z.ZodObject): readonly string[] {
+  return Object.keys(schema.shape)
+}
+
 /** Reads a text entry from submitted form data; files and missing entries become ''. */
 export function textEntry(formData: FormData, name: string): string {
   const value = formData.get(name)

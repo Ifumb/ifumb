@@ -1,15 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import { toasts } from '@/presentation/feedback/toast-store'
 import type { FamilyGraphViewModel } from '@/presentation/graph/family-graph-types'
-
-const BRANCH_ERROR_MESSAGE = 'Impossible d’afficher cette branche pour le moment.'
+import { BRANCH_UNAVAILABLE_MESSAGE } from '@/presentation/messages/graph-messages'
 
 type CrossTreeBranchesState = {
   readonly graph: FamilyGraphViewModel
   readonly expandedLinkIds: ReadonlySet<string>
   readonly pendingLinkId: string | null
-  readonly error: string | null
   readonly toggle: (linkId: string) => void
 }
 
@@ -25,7 +24,6 @@ export function useCrossTreeBranches(graph: FamilyGraphViewModel): CrossTreeBran
   const [displayGraph, setDisplayGraph] = useState(graph)
   const [expandedLinkIds, setExpandedLinkIds] = useState<ReadonlySet<string>>(new Set())
   const [pendingLinkId, setPendingLinkId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
   // reason: a real navigation hands down a brand-new `graph` reference — adjusted during render
   // (React's own pattern for resetting state derived from a prop), not in an effect, so it takes
@@ -34,7 +32,6 @@ export function useCrossTreeBranches(graph: FamilyGraphViewModel): CrossTreeBran
     setSeenGraph(graph)
     setDisplayGraph(graph)
     setExpandedLinkIds(new Set())
-    setError(null)
   }
 
   async function toggle(linkId: string) {
@@ -42,7 +39,6 @@ export function useCrossTreeBranches(graph: FamilyGraphViewModel): CrossTreeBran
     if (next.has(linkId)) next.delete(linkId)
     else next.add(linkId)
 
-    setError(null)
     setPendingLinkId(linkId)
     try {
       if (next.size === 0) {
@@ -59,18 +55,15 @@ export function useCrossTreeBranches(graph: FamilyGraphViewModel): CrossTreeBran
         setExpandedLinkIds(next)
         return
       }
-      if (!response.ok) {
-        setError(BRANCH_ERROR_MESSAGE)
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
       setDisplayGraph((await response.json()) as FamilyGraphViewModel)
       setExpandedLinkIds(next)
     } catch {
-      setError(BRANCH_ERROR_MESSAGE)
+      toasts.show('error', BRANCH_UNAVAILABLE_MESSAGE)
     } finally {
       setPendingLinkId(null)
     }
   }
 
-  return { graph: displayGraph, expandedLinkIds, pendingLinkId, error, toggle }
+  return { graph: displayGraph, expandedLinkIds, pendingLinkId, toggle }
 }

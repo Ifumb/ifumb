@@ -1,8 +1,8 @@
 'use client'
 
 import { useActionState } from 'react'
+import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
-import { StatusMessage } from '@/presentation/components/forms/status-message'
 import { TextField } from '@/presentation/components/forms/text-field'
 import { Button } from '@/presentation/components/ui/button'
 import type { FormAction } from '@/presentation/forms/form-action'
@@ -20,11 +20,11 @@ type ActionFormProps = Readonly<{
 /** A Server Action form with an announced error summary and a polite success region. */
 export function ActionForm({ action, fields, submit, hiddenValues = {} }: ActionFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE)
+  useActionToasts(state, SUCCESS_ONLY)
 
   return (
     <form action={formAction} noValidate className="space-y-4">
       <FormErrorSummary state={state} fields={fields} />
-      <StatusMessage message={state.status === 'success' ? state.message : undefined} />
       <HiddenInputs values={hiddenValues} />
       {fields.map((field) => (
         <TextField

@@ -1,5 +1,5 @@
 import 'server-only'
-import { NextResponse } from 'next/server'
+import { probe } from '@/app/api/api-responses'
 
 /**
  * Liveness probe: the process is up and serving requests.
@@ -8,5 +8,5 @@ import { NextResponse } from 'next/server'
  * cutover, once the hosting target defines who calls it (ADR 0004).
  */
 export function GET() {
-  return NextResponse.json({ status: 'ok' }, { headers: { 'Cache-Control': 'no-store' } })
+  return probe(true)
 }

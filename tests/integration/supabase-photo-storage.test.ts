@@ -1,12 +1,13 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { BusinessWritesDisabledError } from '@/infrastructure/config/business-writes'
 import { TimeoutError } from '@/infrastructure/resilience/with-timeout'
 import {
   StorageRequestError,
   SupabasePhotoStorage,
 } from '@/infrastructure/storage/supabase-photo-storage'
+import { RecordingLogger } from '@tests/support/fakes'
 
 type Received = { method: string; url: string; headers: IncomingMessage['headers']; body: Buffer }
 
@@ -36,8 +37,10 @@ beforeEach(() => {
   received.length = 0
   answers = []
   delayMs = 0
-  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  logger = new RecordingLogger()
 })
+
+let logger = new RecordingLogger()
 
 const storage = (overrides: { writesEnabled?: boolean; timeoutMs?: number } = {}) =>
   new SupabasePhotoStorage({
@@ -46,6 +49,7 @@ const storage = (overrides: { writesEnabled?: boolean; timeoutMs?: number } = {}
     writesEnabled: overrides.writesEnabled ?? true,
     timeoutMs: overrides.timeoutMs,
     removalRetry: { maxAttempts: 3, baseDelayMs: 1, maxDelayMs: 2 },
+    logger,
   })
 
 const photo = { bytes: Uint8Array.from([1, 2, 3]), contentType: 'image/webp' } as const
@@ -75,9 +79,13 @@ describe('SupabasePhotoStorage', () => {
     const attempt = storage().save('tree_1/mbr_awa-abc.webp', photo)
 
     await expect(attempt).rejects.toEqual(new StorageRequestError(403))
-    expect(console.error).toHaveBeenCalledWith(
-      'Member photo could not be stored: Supabase Storage answered HTTP 403',
-    )
+    expect(logger.events).toEqual([
+      {
+        level: 'error',
+        event: 'Member photo could not be stored',
+        cause: new StorageRequestError(403),
+      },
+    ])
   })
 
   it('gives up on a storage that does not answer in time', async () => {

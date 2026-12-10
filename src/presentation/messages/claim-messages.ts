@@ -1,10 +1,9 @@
 import type { ClaimMemberError } from '@/core/use-cases/claim-member'
+import { MEMBER_GONE_MESSAGE, TREE_ACCESS_ERRORS } from '@/presentation/messages/common-messages'
 
 export const CLAIM_ERRORS: Readonly<Record<ClaimMemberError['kind'], string>> = {
-  TREE_NOT_FOUND: 'Cet arbre n’existe plus.',
-  AUTHENTICATION_REQUIRED: 'Votre session a expiré. Reconnectez-vous puis réessayez.',
-  ACCESS_DENIED: 'Vous n’avez plus accès à cet arbre.',
-  MEMBER_NOT_FOUND: 'Ce membre n’existe plus.',
+  ...TREE_ACCESS_ERRORS,
+  MEMBER_NOT_FOUND: MEMBER_GONE_MESSAGE,
   ALREADY_CLAIMED: 'Cette fiche a déjà été revendiquée par quelqu’un d’autre.',
   ALREADY_CLAIMED_ELSEWHERE: 'Vous avez déjà revendiqué une fiche dans un autre arbre.',
 }

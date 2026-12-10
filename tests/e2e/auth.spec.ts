@@ -84,5 +84,7 @@ test('a signed-in user changes their password and is told so', async ({ page }) 
   await page.getByLabel('Confirmer le nouveau mot de passe').fill('Another-password-456')
   await page.getByRole('button', { name: 'Modifier le mot de passe' }).click()
 
-  await expect(page.getByRole('status')).toHaveText(/Votre mot de passe a été modifié/)
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Votre mot de passe a été modifié' }),
+  ).toBeVisible()
 })

@@ -1,6 +1,7 @@
 import type { Clock } from '@/core/use-cases/ports/clock'
 import type { IdGenerator } from '@/core/use-cases/ports/id-generator'
 import type { InvitationMailer, InvitationMessage } from '@/core/use-cases/ports/invitation-mailer'
+import type { Logger } from '@/core/use-cases/ports/logger'
 import type { PasswordHasher } from '@/core/use-cases/ports/password-hasher'
 import type {
   PendingChangeAlertMailer,
@@ -95,5 +96,24 @@ export class RecordingPendingChangeAlertMailer implements PendingChangeAlertMail
       throw new Error('Simulated delivery failure')
     }
     this.sent.push(message)
+  }
+}
+
+export type LoggedEvent = {
+  readonly level: 'error' | 'warn'
+  readonly event: string
+  readonly cause?: unknown
+}
+
+/** Keeps what the code under test reported, instead of printing it. */
+export class RecordingLogger implements Logger {
+  readonly events: LoggedEvent[] = []
+
+  error(event: string, cause?: unknown): void {
+    this.events.push({ level: 'error', event, cause })
+  }
+
+  warn(event: string): void {
+    this.events.push({ level: 'warn', event })
   }
 }

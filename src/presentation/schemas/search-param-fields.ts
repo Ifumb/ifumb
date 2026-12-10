@@ -19,3 +19,15 @@ export const searchTextParam = z
 export const pageParam = z
   .preprocess(firstValue, z.coerce.number().int().min(1).max(MAX_PAGE_NUMBER))
   .catch(1)
+
+export type SearchParams = Readonly<Record<string, string | string[] | undefined>>
+
+/** The value of a query param when it is one of the expected choices, otherwise null. */
+export function parseQueryChoice<T extends string>(
+  searchParams: SearchParams,
+  param: string,
+  allowed: readonly T[],
+): T | null {
+  const raw = firstValue(searchParams[param])
+  return (allowed as readonly unknown[]).includes(raw) ? (raw as T) : null
+}

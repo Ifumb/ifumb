@@ -10,7 +10,9 @@ test('an account holder declares, then edits, their death directive', async ({ p
 
   await page.getByLabel('Vos souhaits').fill('Gardez mon arbre accessible à mes proches.')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
-  await expect(page.getByRole('status')).toContainText('Vos souhaits ont été enregistrés.')
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Vos souhaits ont été enregistrés.' }),
+  ).toBeVisible()
 
   await page.reload()
   await expect(page.getByLabel('Vos souhaits')).toHaveValue(

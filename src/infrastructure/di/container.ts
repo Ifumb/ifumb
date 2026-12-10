@@ -54,6 +54,8 @@ import {
 import { configuredPhotoStorage, photoUseCases } from '@/infrastructure/di/photo-use-cases'
 import { SharpPhotoProcessor } from '@/infrastructure/images/sharp-photo-processor'
 import { unionUseCases, type TreeContentWriteDeps } from '@/infrastructure/di/union-use-cases'
+import { appLogger } from '@/infrastructure/logging/console-logger'
+import { ResendDelivery } from '@/infrastructure/mail/resend-delivery'
 import { ResendInvitationMailer } from '@/infrastructure/mail/resend-invitation-mailer'
 import { ResendPasswordResetMailer } from '@/infrastructure/mail/resend-password-reset-mailer'
 import { ResendPendingChangeAlertMailer } from '@/infrastructure/mail/resend-pending-change-alert-mailer'
@@ -129,6 +131,7 @@ const treeContentWrites = (): TreeContentWriteDeps => ({
   unitOfWork: unitOfWork(),
   ids: ids(),
   clock: clock(),
+  logger: appLogger,
   storage: configuredPhotoStorage(),
   users: users(),
   pendingChanges: pendingChanges(),
@@ -149,6 +152,7 @@ const invitationWrites = (): InvitationWriteDeps => ({
   ids: ids(),
   tokens: new CryptoTokenGenerator(),
   clock: clock(),
+  logger: appLogger,
   // reason: a getter, not a resolved value — `listCollaborators`, `getInvitationByToken` and
   // `claimMember` never send mail and must not require RESEND_API_KEY/RESEND_FROM to read.
   get mailer() {
@@ -209,30 +213,18 @@ function configuredUpstashRedis(): Redis | null {
   const token = process.env.UPSTASH_REDIS_REST_TOKEN
   return url && token ? new Redis({ url, token }) : null
 }
-const passwordResetMailer = lazy(
+const resendDelivery = lazy(
   () =>
-    new ResendPasswordResetMailer({
+    new ResendDelivery({
       apiKey: requireServerEnv('RESEND_API_KEY'),
       from: requireServerEnv('RESEND_FROM'),
       appUrl: requireServerEnv('APP_URL'),
+      logger: appLogger,
     }),
 )
-const pendingChangeAlertMailer = lazy(
-  () =>
-    new ResendPendingChangeAlertMailer({
-      apiKey: requireServerEnv('RESEND_API_KEY'),
-      from: requireServerEnv('RESEND_FROM'),
-      appUrl: requireServerEnv('APP_URL'),
-    }),
-)
-const invitationMailer = lazy(
-  () =>
-    new ResendInvitationMailer({
-      apiKey: requireServerEnv('RESEND_API_KEY'),
-      from: requireServerEnv('RESEND_FROM'),
-      appUrl: requireServerEnv('APP_URL'),
-    }),
-)
+const passwordResetMailer = lazy(() => new ResendPasswordResetMailer(resendDelivery()))
+const pendingChangeAlertMailer = lazy(() => new ResendPendingChangeAlertMailer(resendDelivery()))
+const invitationMailer = lazy(() => new ResendInvitationMailer(resendDelivery()))
 
 // reason: every dependency is resolved lazily (`container.x()` rather than `container.x`), so that
 // importing this module during `next build` never requires database or mail secrets.

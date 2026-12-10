@@ -49,7 +49,7 @@ test('the owner reads the history from the tree page, with honest changes', asyn
   await expect(
     page.getByRole('heading', { level: 1, name: 'Journal — Famille Diallo' }),
   ).toBeVisible()
-  await expect(page.getByRole('status')).toHaveText('2 entrées affichées.')
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('2 entrées affichées.')
   const updated = entries(page).first()
   await expect(updated).toContainText('Membre modifié')
   await expect(updated).toContainText('par Awa Diallo')
@@ -110,7 +110,9 @@ test('editors read the history, viewers and anonymous visitors do not', async ({
   }
 
   const editor = await reader('EDITOR')
-  await expect(editor.visitor.getByRole('status')).toHaveText('2 entrées affichées.')
+  await expect(editor.visitor.getByRole('main').getByRole('status')).toHaveText(
+    '2 entrées affichées.',
+  )
   await editor.context.close()
 
   const viewer = await reader('VIEWER')

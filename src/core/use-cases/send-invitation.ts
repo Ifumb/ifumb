@@ -7,6 +7,7 @@ import type { Clock } from '@/core/use-cases/ports/clock'
 import type { IdGenerator } from '@/core/use-cases/ports/id-generator'
 import type { InvitationMailer } from '@/core/use-cases/ports/invitation-mailer'
 import type { InvitationReader } from '@/core/use-cases/ports/invitation-reader'
+import type { Logger } from '@/core/use-cases/ports/logger'
 import type { TokenGenerator } from '@/core/use-cases/ports/token-generator'
 import type { TreeListing, TreeReader } from '@/core/use-cases/ports/tree-reader'
 import type { UnitOfWork } from '@/core/use-cases/ports/unit-of-work'
@@ -22,9 +23,7 @@ export type SendInvitationInput = {
 }
 
 export type SendInvitationError =
-  | TreeManagementError
-  | InvalidEmail
-  | { readonly kind: 'ALREADY_COLLABORATOR' }
+  TreeManagementError | InvalidEmail | { readonly kind: 'ALREADY_COLLABORATOR' }
 
 type SendInvitationDeps = {
   readonly trees: TreeReader
@@ -34,6 +33,7 @@ type SendInvitationDeps = {
   readonly tokens: TokenGenerator
   readonly clock: Clock
   readonly mailer: InvitationMailer
+  readonly logger: Logger
 }
 
 export class SendInvitationUseCase {
@@ -91,11 +91,7 @@ export class SendInvitationUseCase {
         token,
       })
     } catch (error) {
-      console.error(`Invitation email could not be prepared: ${describe(error)}`)
+      this.deps.logger.error('Invitation email could not be prepared', error)
     }
   }
-}
-
-function describe(error: unknown): string {
-  return error instanceof Error ? `${error.name}: ${error.message}` : 'unknown error'
 }

@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { useActionState } from 'react'
 import { FieldError } from '@/presentation/components/forms/field-error'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
-import { StatusMessage } from '@/presentation/components/forms/status-message'
 import { fieldId, TextField } from '@/presentation/components/forms/text-field'
 import { Button } from '@/presentation/components/ui/button'
 import { REGISTER_FORM } from '@/presentation/forms/auth-forms'
@@ -27,14 +27,11 @@ type RegisterFormProps = Readonly<{
 // partage pour un seul appelant.
 export function RegisterForm({ action, hiddenValues = {} }: RegisterFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE)
+  useActionToasts(state, SUCCESS_ONLY)
 
   return (
     <form action={formAction} noValidate className="space-y-4">
-      <FormErrorSummary
-        state={state}
-        fields={[...REGISTER_FORM.fields, ...CONSENT_FIELD_LABELS]}
-      />
-      <StatusMessage message={state.status === 'success' ? state.message : undefined} />
+      <FormErrorSummary state={state} fields={[...REGISTER_FORM.fields, ...CONSENT_FIELD_LABELS]} />
       {Object.entries(hiddenValues).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}

@@ -9,6 +9,7 @@ import type { Tree } from '@/core/entities/tree'
 import { UserId } from '@/core/shared/value-objects/user-id'
 import type { Clock } from '@/core/use-cases/ports/clock'
 import type { IdGenerator } from '@/core/use-cases/ports/id-generator'
+import type { Logger } from '@/core/use-cases/ports/logger'
 import type { PendingChangeAlertMailer } from '@/core/use-cases/ports/pending-change-alert-mailer'
 import type { PendingChangeReader } from '@/core/use-cases/ports/pending-change-reader'
 import type { UnitOfWork } from '@/core/use-cases/ports/unit-of-work'
@@ -21,6 +22,7 @@ export type RecordProposalDeps = {
   readonly mailer: PendingChangeAlertMailer
   readonly ids: IdGenerator
   readonly clock: Clock
+  readonly logger: Logger
 }
 
 export type RecordProposalInput = {
@@ -93,10 +95,6 @@ async function sendAlertBestEffort(
   } catch (error) {
     // reason: the proposal is already recorded; a failure preparing its alert email must not
     // surface as a failure of the write itself.
-    console.error(`Pending change alert could not be prepared: ${describe(error)}`)
+    deps.logger.error('Pending change alert could not be prepared', error)
   }
-}
-
-function describe(error: unknown): string {
-  return error instanceof Error ? `${error.name}: ${error.message}` : 'unknown error'
 }

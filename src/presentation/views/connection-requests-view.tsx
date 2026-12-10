@@ -4,7 +4,9 @@ import {
 } from '@/app/actions/cross-tree-actions'
 import { ApproveConnectionRequestForm } from '@/presentation/components/forms/approve-connection-request-form'
 import { RefuseConnectionRequestForm } from '@/presentation/components/forms/refuse-connection-request-form'
+import { FlashToast } from '@/presentation/components/feedback/flash-toast'
 import { LocalDateTime } from '@/presentation/components/ui/local-date-time'
+import { CONNECTION_REQUEST_RESULT_MESSAGES } from '@/presentation/messages/cross-tree-messages'
 import type { ConnectionRequestItemViewModel } from '@/presentation/mappers/connection-request-view-models'
 import type { ConnectionRequestResult } from '@/presentation/schemas/cross-tree-review-schema'
 import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
@@ -17,11 +19,6 @@ type ConnectionRequestsViewProps = Readonly<{
   /** Same pattern as `SuggestionsView`: the resolved item has just left this list. */
   result: ConnectionRequestResult | null
 }>
-
-const RESULT_MESSAGES: Readonly<Record<ConnectionRequestResult, string>> = {
-  approved: 'Demande de connexion approuvée : le lien entre les deux arbres est établi.',
-  refused: 'Demande de connexion refusée.',
-}
 
 export function ConnectionRequestsView({
   treeId,
@@ -39,8 +36,8 @@ export function ConnectionRequestsView({
       <h1 id="connection-requests-title" className="text-3xl font-bold">
         Demandes de connexion — {treeName}
       </h1>
+      <FlashToast message={result && CONNECTION_REQUEST_RESULT_MESSAGES[result]} />
       <p role="status">
-        {result && `${RESULT_MESSAGES[result]} `}
         {items.length > 0
           ? `${items.length} demande(s) en attente.`
           : 'Aucune demande de connexion en attente.'}

@@ -3,23 +3,20 @@ import type { CreateUnionError } from '@/core/use-cases/create-union'
 import type { RemoveUnionChildError } from '@/core/use-cases/remove-union-child'
 import type { UpdateUnionError } from '@/core/use-cases/update-union'
 import type { UnionWriteError } from '@/core/use-cases/union-write-access'
+import {
+  formLevel,
+  TREE_ACCESS_ERRORS,
+  type MessagePlacement,
+} from '@/presentation/messages/common-messages'
 import { SAME_PARENT_TWICE_MESSAGE } from '@/presentation/schemas/union-form-schema'
-
-type Placement = { readonly field?: string; readonly message: string }
-
-export const UNION_UNCHANGED_MESSAGE = 'Aucune modification à enregistrer.'
-export const UNION_PROPOSED_MESSAGE =
-  'Proposition envoyée au propriétaire de l’arbre, en attente de sa validation.'
 
 export const childLinkedMessage = (name: string) =>
   `Lien ajouté : ${name} est enfant de cette union.`
 export const childUnlinkedMessage = (name: string) => `Lien retiré entre cette union et ${name}.`
 
 /** Why a union could not be written, before its own checks. */
-export const UNION_WRITE_ERRORS: Readonly<Record<UnionWriteError['kind'], Placement>> = {
-  TREE_NOT_FOUND: { message: 'Cet arbre n’existe plus.' },
-  AUTHENTICATION_REQUIRED: { message: 'Votre session a expiré. Reconnectez-vous puis réessayez.' },
-  ACCESS_DENIED: { message: 'Vous n’avez plus accès à cet arbre.' },
+export const UNION_WRITE_ERRORS: Readonly<Record<UnionWriteError['kind'], MessagePlacement>> = {
+  ...formLevel(TREE_ACCESS_ERRORS),
   UNION_MANAGEMENT_FORBIDDEN: {
     message: 'Seul le propriétaire de l’arbre peut modifier ses unions.',
   },
@@ -32,12 +29,12 @@ const DETAILS_ERRORS = {
   END_BEFORE_START: { field: 'endDate', message: 'La fin ne peut pas précéder le début' },
 } as const
 
-export const CREATE_UNION_ERRORS: Readonly<Record<CreateUnionError['kind'], Placement>> = {
+export const CREATE_UNION_ERRORS: Readonly<Record<CreateUnionError['kind'], MessagePlacement>> = {
   ...UNION_WRITE_ERRORS,
   ...DETAILS_ERRORS,
 }
 
-export const UPDATE_UNION_ERRORS: Readonly<Record<UpdateUnionError['kind'], Placement>> = {
+export const UPDATE_UNION_ERRORS: Readonly<Record<UpdateUnionError['kind'], MessagePlacement>> = {
   ...UNION_WRITE_ERRORS,
   ...DETAILS_ERRORS,
   FAMILY_CYCLE: {
@@ -45,7 +42,9 @@ export const UPDATE_UNION_ERRORS: Readonly<Record<UpdateUnionError['kind'], Plac
   },
 }
 
-export const ADD_UNION_CHILD_ERRORS: Readonly<Record<AddUnionChildError['kind'], Placement>> = {
+export const ADD_UNION_CHILD_ERRORS: Readonly<
+  Record<AddUnionChildError['kind'], MessagePlacement>
+> = {
   ...UNION_WRITE_ERRORS,
   CHILD_NOT_FOUND: { field: 'childId', message: 'Ce membre n’appartient plus à cet arbre' },
   CHILD_IS_PARENT: { field: 'childId', message: 'Ce membre est déjà parent dans cette union' },
@@ -60,8 +59,9 @@ export const ADD_UNION_CHILD_ERRORS: Readonly<Record<AddUnionChildError['kind'],
   },
 }
 
-export const REMOVE_UNION_CHILD_ERRORS: Readonly<Record<RemoveUnionChildError['kind'], Placement>> =
-  {
-    ...UNION_WRITE_ERRORS,
-    NOT_A_CHILD: { message: 'Ce membre n’est plus rattaché à cette union.' },
-  }
+export const REMOVE_UNION_CHILD_ERRORS: Readonly<
+  Record<RemoveUnionChildError['kind'], MessagePlacement>
+> = {
+  ...UNION_WRITE_ERRORS,
+  NOT_A_CHILD: { message: 'Ce membre n’est plus rattaché à cette union.' },
+}

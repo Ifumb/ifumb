@@ -10,12 +10,13 @@ import {
   INVALID_CREDENTIALS_MESSAGE,
   REGISTER_ERRORS,
   TOO_MANY_ATTEMPTS_MESSAGE,
-} from '@/presentation/errors/auth-error-messages'
+} from '@/presentation/messages/auth-messages'
 import {
+  entriesOf,
   failed,
   failedAt,
+  readEntries,
   textEntry,
-  validationFailed,
   type FormState,
 } from '@/presentation/forms/form-state'
 import { safeRedirectTarget } from '@/presentation/security/safe-redirect'
@@ -24,18 +25,20 @@ import { registerSchema } from '@/presentation/schemas/register-schema'
 
 const HOME_AFTER_SIGN_IN = '/dashboard'
 
+// reason: les cases de consentement ne sont pas persistées - une case cochée vaut "on", absente
+// sinon ; voir docs/legal/legal-register.md (preuve de consentement datée reportée, pas de
+// migration de schéma pendant la cohabitation avec la base Supabase partagée du legacy).
+const REGISTER_FORM = {
+  schema: registerSchema,
+  entries: entriesOf(registerSchema),
+  echoed: ['firstName', 'lastName', 'email'],
+}
+const LOGIN_FORM = { schema: loginSchema, entries: entriesOf(loginSchema), echoed: ['email'] }
+
 export async function registerAction(_previous: FormState, formData: FormData): Promise<FormState> {
-  const values = registrationValues(formData)
-  const parsed = registerSchema.safeParse({
-    ...values,
-    password: textEntry(formData, 'password'),
-    // reason: non persiste - une case a cocher coche vaut "on", absente sinon ; voir
-    // docs/legal/legal-register.md (preuve de consentement datee reportee, pas de migration de
-    // schema pendant la cohabitation avec la base Supabase partagee du legacy).
-    ageConfirmed: textEntry(formData, 'ageConfirmed'),
-    termsAccepted: textEntry(formData, 'termsAccepted'),
-  })
-  if (!parsed.success) return validationFailed(parsed.error, values)
+  const parsed = readEntries(formData, REGISTER_FORM)
+  if (!parsed.ok) return parsed.state
+  const { values } = parsed
   if (!(await isRegistrationAllowed())) return failed(TOO_MANY_ATTEMPTS_MESSAGE, values)
 
   const result = await container.registerUser().execute({
@@ -51,9 +54,9 @@ export async function registerAction(_previous: FormState, formData: FormData): 
 }
 
 export async function loginAction(_previous: FormState, formData: FormData): Promise<FormState> {
-  const values = { email: textEntry(formData, 'email') }
-  const parsed = loginSchema.safeParse({ ...values, password: textEntry(formData, 'password') })
-  if (!parsed.success) return validationFailed(parsed.error, values)
+  const parsed = readEntries(formData, LOGIN_FORM)
+  if (!parsed.ok) return parsed.state
+  const { values } = parsed
 
   try {
     await signInWithPassword(parsed.data.email, parsed.data.password)
@@ -67,15 +70,6 @@ export async function loginAction(_previous: FormState, formData: FormData): Pro
 
 export async function logoutAction(): Promise<void> {
   await signOut({ redirectTo: '/login' })
-}
-
-/** The non-secret registration fields, echoed back to the form when submission fails. */
-function registrationValues(formData: FormData) {
-  return {
-    firstName: textEntry(formData, 'firstName'),
-    lastName: textEntry(formData, 'lastName'),
-    email: textEntry(formData, 'email'),
-  }
 }
 
 /**

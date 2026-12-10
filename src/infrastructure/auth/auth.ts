@@ -6,6 +6,7 @@ import NextAuth, {
 } from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import { container } from '@/infrastructure/di/container'
+import { appLogger } from '@/infrastructure/logging/console-logger'
 import { accountKey } from '@/infrastructure/rate-limiting/account-key'
 import { clientIpFrom } from '@/infrastructure/http/client-ip'
 
@@ -66,11 +67,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // An exhausted budget is kept as a security signal, without the email or IP it concerns.
     error: (error) => {
       if (error instanceof TooManySignInAttempts) {
-        console.warn('Sign-in refused: attempt budget exhausted')
+        appLogger.warn('Sign-in refused: attempt budget exhausted')
         return
       }
       if (error instanceof CredentialsSignin) return
-      console.error(error)
+      appLogger.error('Sign-in failed', error)
     },
   },
   callbacks: {

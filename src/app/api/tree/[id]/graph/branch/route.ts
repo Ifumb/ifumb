@@ -1,7 +1,7 @@
 import 'server-only'
-import { NextResponse } from 'next/server'
+import { viewerWithin } from '@/app/api/api-guards'
+import { fresh, notFound } from '@/app/api/api-responses'
 import type { CrossTreeBranch } from '@/core/use-cases/get-cross-tree-branch'
-import { currentUserOrNull } from '@/infrastructure/auth/current-user'
 import { configuredMemberPhotoSource } from '@/infrastructure/config/member-photos'
 import { container } from '@/infrastructure/di/container'
 import { toMergedFamilyGraphViewModel } from '@/presentation/graph/layout-family-graph'
@@ -16,32 +16,23 @@ type RouteParams = { readonly params: Promise<{ id: string }> }
  */
 export async function GET(request: Request, { params }: RouteParams) {
   const { id: treeId } = await params
-  const currentUser = await currentUserOrNull()
-  if (!currentUser) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 })
-
-  const allowed = await container.allowsAttempt([
-    { policy: 'crossTreeBranchByUser', subject: currentUser.id },
-  ])
-  if (!allowed) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 })
+  const viewer = await viewerWithin('crossTreeBranchByUser')
+  if (!viewer.ok) return viewer.response
 
   const linkIds = new URL(request.url).searchParams.getAll('linkId')
-  const graphResult = await container
-    .getFamilyGraph()
-    .execute({ treeId, viewerId: currentUser.id })
-  if (!graphResult.ok) return NextResponse.json({ error: 'not_found' }, { status: 404 })
+  const graphResult = await container.getFamilyGraph().execute({ treeId, viewerId: viewer.id })
+  if (!graphResult.ok) return notFound()
 
   const branches: CrossTreeBranch[] = []
   for (const linkId of linkIds) {
     const branchResult = await container
       .getCrossTreeBranch()
-      .execute({ treeId, viewerId: currentUser.id, linkId })
-    if (!branchResult.ok) return NextResponse.json({ error: 'not_found' }, { status: 404 })
+      .execute({ treeId, viewerId: viewer.id, linkId })
+    if (!branchResult.ok) return notFound()
     branches.push(branchResult.value)
   }
 
-  const linksResult = await container
-    .listCrossTreeLinks()
-    .execute({ treeId, viewerId: currentUser.id })
+  const linksResult = await container.listCrossTreeLinks().execute({ treeId, viewerId: viewer.id })
   const links = linksResult.ok ? linksResult.value : []
 
   const merged = toMergedFamilyGraphViewModel(
@@ -50,5 +41,5 @@ export async function GET(request: Request, { params }: RouteParams) {
     branches,
     configuredMemberPhotoSource(),
   )
-  return NextResponse.json(merged, { headers: { 'Cache-Control': 'no-store' } })
+  return fresh(merged)
 }

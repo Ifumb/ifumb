@@ -24,8 +24,17 @@ describe('SendInvitationUseCase', () => {
     world = invitationWorld()
   })
 
-  const send = (viewerId: string, email = 'nouvelle@example.com', role: 'EDITOR' | 'VIEWER' = 'EDITOR') =>
-    new SendInvitationUseCase(world.deps()).execute({ treeId: 'tree_diallo', viewerId, email, role })
+  const send = (
+    viewerId: string,
+    email = 'nouvelle@example.com',
+    role: 'EDITOR' | 'VIEWER' = 'EDITOR',
+  ) =>
+    new SendInvitationUseCase(world.deps()).execute({
+      treeId: 'tree_diallo',
+      viewerId,
+      email,
+      role,
+    })
 
   it('sends a fresh invitation and emails it to the address', async () => {
     const result = await send('usr_owner')
@@ -36,6 +45,24 @@ describe('SendInvitationUseCase', () => {
     ])
     expect(world.mailer.sent).toMatchObject([
       { inviterName: 'Awa Diallo', treeName: 'Famille Diallo', token: 'token-1' },
+    ])
+  })
+
+  it('keeps the invitation and reports the failure when its email cannot be prepared', async () => {
+    const failure = new Error('RESEND_API_KEY is missing')
+    const mailer = { sendInvitation: () => Promise.reject(failure) }
+
+    const result = await new SendInvitationUseCase({ ...world.deps(), mailer }).execute({
+      treeId: 'tree_diallo',
+      viewerId: 'usr_owner',
+      email: 'nouvelle@example.com',
+      role: 'EDITOR',
+    })
+
+    expect(result.ok).toBe(true)
+    expect(world.unitOfWork.sentInvitations).toHaveLength(1)
+    expect(world.logger.events).toEqual([
+      { level: 'error', event: 'Invitation email could not be prepared', cause: failure },
     ])
   })
 

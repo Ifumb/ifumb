@@ -1,7 +1,5 @@
 import 'server-only'
-import { NextResponse } from 'next/server'
-import { whenWritesEnabled } from '@/app/actions/write-guards'
-import { currentUserOrNull } from '@/infrastructure/auth/current-user'
+import { answerWrite, viewerWithin } from '@/app/api/api-guards'
 import { container } from '@/infrastructure/di/container'
 
 type RouteParams = { readonly params: Promise<{ id: string }> }
@@ -14,22 +12,11 @@ type RouteParams = { readonly params: Promise<{ id: string }> }
  */
 export async function POST(_request: Request, { params }: RouteParams) {
   const { id: treeId } = await params
-  const currentUser = await currentUserOrNull()
-  if (!currentUser) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 })
+  const viewer = await viewerWithin('computeSuggestionsByUser')
+  if (!viewer.ok) return viewer.response
 
-  const allowed = await container.allowsAttempt([
-    { policy: 'computeSuggestionsByUser', subject: currentUser.id },
-  ])
-  if (!allowed) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 })
-
-  const result = await whenWritesEnabled(() =>
-    container.computeSuggestions().execute({ treeId, viewerId: currentUser.id }),
-  )
-  if (!result) return NextResponse.json({ error: 'writes_disabled' }, { status: 503 })
-  if (!result.ok) return NextResponse.json({ error: result.error.kind }, { status: 403 })
-
-  return NextResponse.json(
-    { computed: result.value.computed },
-    { headers: { 'Cache-Control': 'no-store' } },
+  return answerWrite(
+    () => container.computeSuggestions().execute({ treeId, viewerId: viewer.id }),
+    ({ computed }) => ({ computed }),
   )
 }

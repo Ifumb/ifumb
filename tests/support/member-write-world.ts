@@ -7,7 +7,12 @@ import { InMemoryTreeReader } from '@/infrastructure/persistence/in-memory/in-me
 import { InMemoryUnitOfWork } from '@/infrastructure/persistence/in-memory/in-memory-unit-of-work'
 import { InMemoryUserRepository } from '@/infrastructure/persistence/in-memory/in-memory-user-repository'
 import { InMemoryPhotoStorage } from '@/infrastructure/storage/in-memory-photo-storage'
-import { FixedClock, RecordingPendingChangeAlertMailer, SequentialIdGenerator } from '@tests/support/fakes'
+import {
+  FixedClock,
+  RecordingLogger,
+  RecordingPendingChangeAlertMailer,
+  SequentialIdGenerator,
+} from '@tests/support/fakes'
 import { FakePhotoProcessor } from '@tests/support/photo-doubles'
 import { aMember, dateOf, memberId } from '@tests/support/family-fixtures'
 import { aStoredTree, aTree, EDITOR_ID, OWNER_ID } from '@tests/support/tree-fixtures'
@@ -42,6 +47,7 @@ export function memberWriteWorld() {
   const memberClaims = new InMemoryMemberClaimReader()
   memberClaims.seed(CLAIMER_ID, { treeId: 'tree_diallo', memberId: 'mbr_awa' })
   const mailer = new RecordingPendingChangeAlertMailer()
+  const logger = new RecordingLogger()
   const users = new InMemoryUserRepository()
   users.seed(
     aUser({ id: UserId.fromString(OWNER_ID), firstName: 'Awa', lastName: 'Diallo' }),
@@ -53,7 +59,18 @@ export function memberWriteWorld() {
     }),
   )
   const deps = () => ({
-    ...{ trees, families, unitOfWork, storage, photos, users, pendingChanges, memberClaims, mailer },
+    ...{
+      trees,
+      families,
+      unitOfWork,
+      storage,
+      photos,
+      users,
+      pendingChanges,
+      memberClaims,
+      mailer,
+      logger,
+    },
     ...{ ids: new SequentialIdGenerator(), clock: new FixedClock(MEMBER_WRITES_NOW) },
   })
   return {
@@ -66,6 +83,7 @@ export function memberWriteWorld() {
     pendingChanges,
     memberClaims,
     mailer,
+    logger,
     deps,
   }
 }

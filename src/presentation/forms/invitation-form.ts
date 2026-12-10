@@ -17,7 +17,6 @@ export const ROLE_OPTIONS: readonly SelectOption[] = [
 
 /** Every field of the invite form, for the error summary's links. */
 export const INVITE_FORM_FIELDS = [INVITE_EMAIL_FIELD, INVITE_ROLE_FIELD]
-export const INVITE_FORM_ENTRIES = ['email', 'role']
 
 export const SEND_INVITATION_SUBMIT: SubmitLabels = {
   label: 'Envoyer l’invitation',

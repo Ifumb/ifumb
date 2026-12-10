@@ -56,7 +56,7 @@ test('an anonymous visitor explores public trees, never private ones', async ({
   await visitor.getByLabel('Rechercher un arbre ou un propriétaire').fill(token)
   await visitor.getByRole('button', { name: 'Rechercher' }).click()
 
-  await expect(visitor.getByRole('status')).toHaveText('1 arbre trouvé.')
+  await expect(visitor.getByRole('main').getByRole('status')).toHaveText('1 arbre trouvé.')
   await expect(treeCards(visitor)).toContainText([`par Awa Diallo · 1 membre`])
   await treeCards(visitor)
     .getByRole('link', { name: `Famille ${token} publique` })
@@ -84,7 +84,7 @@ test('tribe and ethnicity filters apply together, and the listing pages', async 
   for (let index = 0; index < 20; index += 1) await seed(`n${index}`)
 
   await page.goto(`/explore?q=${token}`)
-  await expect(page.getByRole('status')).toHaveText('22 arbres trouvés.')
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('22 arbres trouvés.')
   await expect(treeCards(page)).toHaveCount(20)
   const pagination = page.getByRole('navigation', { name: 'Pagination' })
   await expect(pagination).toContainText('Page 1 sur 2')
@@ -94,7 +94,7 @@ test('tribe and ethnicity filters apply together, and the listing pages', async 
   await page.getByLabel('Tribu', { exact: true }).selectOption(`Tribu${token}`)
   await page.getByLabel('Ethnie', { exact: true }).selectOption(`Ethnie${token}`)
   await page.getByRole('button', { name: 'Rechercher' }).click()
-  await expect(page.getByRole('status')).toHaveText('1 arbre trouvé.')
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('1 arbre trouvé.')
   await expect(treeCards(page).getByRole('link')).toHaveText([`Arbre ${token} both`])
   await expectNoAccessibilityViolations(page)
 

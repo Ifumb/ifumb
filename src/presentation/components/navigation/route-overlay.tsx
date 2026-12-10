@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode, type PointerEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { ToastRegion } from '@/presentation/components/feedback/toast-region'
 import { Icon } from '@/presentation/components/ui/icon'
 
 type RouteOverlayProps = Readonly<{
@@ -46,6 +47,7 @@ export function RouteOverlay({ children, title, variant = 'modal' }: RouteOverla
         <Icon name="close" />
       </button>
       <div className="overlay-content">{children}</div>
+      <ToastRegion />
     </dialog>
   )
 }

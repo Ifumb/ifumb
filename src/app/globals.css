@@ -24,6 +24,7 @@
 /* reason: les imports CSS relatifs sont résolus par Tailwind ; la règle @/ s’applique aux modules TypeScript. */
 @import '../presentation/styles/shell.css';
 @import '../presentation/styles/overlays.css';
+@import '../presentation/styles/feedback.css';
 @import '../presentation/styles/workspace.css';
 @import '../presentation/styles/tours.css';
 @import '../presentation/styles/landing-preview.css';

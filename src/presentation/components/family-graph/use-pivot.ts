@@ -1,13 +1,16 @@
 'use client'
 
 import { useState } from 'react'
+import { toasts } from '@/presentation/feedback/toast-store'
 import type {
   FamilyGraphViewModel,
   LineagePivotViewModel,
 } from '@/presentation/graph/family-graph-types'
-import { DEFAULT_LINEAGE_DEPTH, MAX_LINEAGE_GENERATIONS } from '@/presentation/schemas/graph-view-schema'
-
-const PIVOT_ERROR_MESSAGE = 'Impossible d’afficher cette vue pour le moment.'
+import {
+  DEFAULT_LINEAGE_DEPTH,
+  MAX_LINEAGE_GENERATIONS,
+} from '@/presentation/schemas/graph-view-schema'
+import { VIEW_UNAVAILABLE_MESSAGE } from '@/presentation/messages/graph-messages'
 
 type LineageGraphResponse = {
   readonly graph: FamilyGraphViewModel
@@ -18,7 +21,6 @@ export type PivotState = {
   readonly graph: FamilyGraphViewModel
   readonly pivot: LineagePivotViewModel | null
   readonly pending: boolean
-  readonly error: string | null
   readonly activate: (memberId: string) => void
   readonly expandAncestors: () => void
   readonly expandDescendants: () => void
@@ -42,7 +44,6 @@ export function usePivot(
   const [wholeGraph, setWholeGraph] = useState(initialPivot ? null : graph)
   const [pivot, setPivot] = useState(initialPivot)
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   // reason: a real navigation hands down a brand-new `graph` reference — adjusted during render
   // (React's own pattern for resetting state derived from a prop), not in an effect, so it takes
@@ -52,11 +53,9 @@ export function usePivot(
     setDisplayGraph(graph)
     setWholeGraph(initialPivot ? null : graph)
     setPivot(initialPivot)
-    setError(null)
   }
 
   async function request(memberId: string | null, ancestors: number, descendants: number) {
-    setError(null)
     setPending(true)
     try {
       const params = new URLSearchParams()
@@ -66,16 +65,13 @@ export function usePivot(
         params.set('down', String(descendants))
       }
       const response = await fetch(`/api/tree/${graph.treeId}/graph/lineage?${params}`)
-      if (!response.ok) {
-        setError(PIVOT_ERROR_MESSAGE)
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const body = (await response.json()) as LineageGraphResponse
       setDisplayGraph(body.graph)
       setPivot(body.pivot)
       if (!memberId) setWholeGraph(body.graph)
     } catch {
-      setError(PIVOT_ERROR_MESSAGE)
+      toasts.show('error', VIEW_UNAVAILABLE_MESSAGE)
     } finally {
       setPending(false)
     }
@@ -85,7 +81,6 @@ export function usePivot(
     graph: displayGraph,
     pivot,
     pending,
-    error,
     activate(memberId) {
       void request(memberId, DEFAULT_LINEAGE_DEPTH.ancestors, DEFAULT_LINEAGE_DEPTH.descendants)
     },

@@ -1,8 +1,8 @@
 'use client'
 
 import { useActionState } from 'react'
+import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
-import { StatusMessage } from '@/presentation/components/forms/status-message'
 import { TextAreaField } from '@/presentation/components/forms/text-area-field'
 import { Button } from '@/presentation/components/ui/button'
 import type { FormAction } from '@/presentation/forms/form-action'
@@ -16,10 +16,10 @@ type DeathDirectiveFormProps = Readonly<{ action: FormAction; initialDirective: 
 // un unique appelant - voir la meme logique pour RegisterForm.
 export function DeathDirectiveForm({ action, initialDirective }: DeathDirectiveFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE)
+  useActionToasts(state, SUCCESS_ONLY)
   return (
     <form action={formAction} noValidate className="space-y-4">
       <FormErrorSummary state={state} fields={[FIELD]} />
-      <StatusMessage message={state.status === 'success' ? state.message : undefined} />
       <TextAreaField
         name={FIELD.name}
         label={FIELD.label}

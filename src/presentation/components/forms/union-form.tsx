@@ -1,11 +1,11 @@
 'use client'
 
 import { useActionState } from 'react'
+import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
 import { PartialDateField } from '@/presentation/components/forms/partial-date-field'
 import { RadioGroupField } from '@/presentation/components/forms/radio-group-field'
 import { SelectField } from '@/presentation/components/forms/select-field'
-import { StatusMessage } from '@/presentation/components/forms/status-message'
 import { Button } from '@/presentation/components/ui/button'
 import type { SelectOption } from '@/presentation/components/ui/labelled-select'
 import type { FormAction } from '@/presentation/forms/form-action'
@@ -39,12 +39,12 @@ type FieldsProps = Readonly<{
 /** Creates or edits a union; after an error, the form keeps what was chosen. */
 export function UnionForm({ action, members, initialValues, submit }: UnionFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_FORM_STATE)
+  useActionToasts(state, SUCCESS_ONLY)
   const values = { ...initialValues, ...state.values }
   const errorOf = (name: string) => state.fieldErrors?.[name]?.[0]
   return (
     <form action={formAction} noValidate className="max-w-2xl space-y-6">
       <FormErrorSummary state={state} fields={UNION_FORM_FIELDS} />
-      <StatusMessage message={state.status === 'success' ? state.message : undefined} />
       <ParentFields {...{ members, values, errorOf }} />
       <TypeAndDateFields {...{ members, values, errorOf }} />
       <Button type="submit" loading={pending}>

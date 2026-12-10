@@ -1,11 +1,10 @@
 import type { ChangeMemberPhotoError } from '@/core/use-cases/change-member-photo'
-import { MEMBER_WRITE_ERRORS } from '@/presentation/errors/member-error-messages'
+import type { MessagePlacement } from '@/presentation/messages/common-messages'
+import { MEMBER_WRITE_ERRORS } from '@/presentation/messages/member-messages'
 import {
   PHOTO_REQUIRED_MESSAGE,
   PHOTO_TOO_LARGE_MESSAGE,
 } from '@/presentation/schemas/member-photo-schema'
-
-type Placement = { readonly field?: string; readonly message: string }
 
 export const PHOTO_FIELD = { name: 'photo', label: 'Nouvelle photo' } as const
 
@@ -23,7 +22,7 @@ export const PHOTO_STORAGE_UNAVAILABLE_MESSAGE =
   'Les photos ne peuvent pas être enregistrées sur cet environnement : aucun stockage n’est configuré.'
 
 export const CHANGE_MEMBER_PHOTO_ERRORS: Readonly<
-  Record<ChangeMemberPhotoError['kind'], Placement>
+  Record<ChangeMemberPhotoError['kind'], MessagePlacement>
 > = {
   ...MEMBER_WRITE_ERRORS,
   PHOTO_EMPTY: { field: PHOTO_FIELD.name, message: PHOTO_REQUIRED_MESSAGE },

@@ -1,5 +1,5 @@
 import 'server-only'
-import { NextResponse } from 'next/server'
+import { probe } from '@/app/api/api-responses'
 import { getPrismaClient } from '@/infrastructure/persistence/prisma/client'
 
 /**
@@ -11,11 +11,8 @@ import { getPrismaClient } from '@/infrastructure/persistence/prisma/client'
 export async function GET() {
   try {
     await getPrismaClient().$queryRaw`SELECT 1`
-    return NextResponse.json({ status: 'ok' }, { headers: { 'Cache-Control': 'no-store' } })
+    return probe(true)
   } catch {
-    return NextResponse.json(
-      { status: 'unavailable' },
-      { status: 503, headers: { 'Cache-Control': 'no-store' } },
-    )
+    return probe(false)
   }
 }

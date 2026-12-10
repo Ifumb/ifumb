@@ -8,25 +8,35 @@ import {
   PASSWORD_RESET_REQUESTED_MESSAGE,
   RESET_PASSWORD_ERRORS,
   TOO_MANY_ATTEMPTS_MESSAGE,
-} from '@/presentation/errors/auth-error-messages'
+} from '@/presentation/messages/auth-messages'
 import {
   failed,
   failedAt,
+  entriesOf,
+  readEntries,
   succeeded,
-  textEntry,
-  validationFailed,
   type FormState,
 } from '@/presentation/forms/form-state'
 import { forgotPasswordSchema } from '@/presentation/schemas/forgot-password-schema'
 import { resetPasswordSchema } from '@/presentation/schemas/reset-password-schema'
 
+const FORGOT_PASSWORD_FORM = {
+  schema: forgotPasswordSchema,
+  entries: entriesOf(forgotPasswordSchema),
+}
+const RESET_PASSWORD_FORM = {
+  schema: resetPasswordSchema,
+  entries: entriesOf(resetPasswordSchema),
+  echoed: [],
+}
+
 export async function requestPasswordResetAction(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const values = { email: textEntry(formData, 'email') }
-  const parsed = forgotPasswordSchema.safeParse(values)
-  if (!parsed.success) return validationFailed(parsed.error, values)
+  const parsed = readEntries(formData, FORGOT_PASSWORD_FORM)
+  if (!parsed.ok) return parsed.state
+  const { values } = parsed
 
   // The email budget applies to any typed address, registered or not, so it reveals nothing.
   const allowed = await container.allowsAttempt([
@@ -43,12 +53,8 @@ export async function resetPasswordAction(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const parsed = resetPasswordSchema.safeParse({
-    token: textEntry(formData, 'token'),
-    newPassword: textEntry(formData, 'newPassword'),
-    confirmPassword: textEntry(formData, 'confirmPassword'),
-  })
-  if (!parsed.success) return validationFailed(parsed.error)
+  const parsed = readEntries(formData, RESET_PASSWORD_FORM)
+  if (!parsed.ok) return parsed.state
 
   const ip = await currentClientIp()
   if (!(await container.allowsAttempt([{ policy: 'passwordResetByIp', subject: ip }]))) {

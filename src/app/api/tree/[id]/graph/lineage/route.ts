@@ -1,6 +1,6 @@
 import 'server-only'
-import { NextResponse } from 'next/server'
-import { currentUserOrNull } from '@/infrastructure/auth/current-user'
+import { viewerWithin } from '@/app/api/api-guards'
+import { fresh, notFound } from '@/app/api/api-responses'
 import { configuredMemberPhotoSource } from '@/infrastructure/config/member-photos'
 import { container } from '@/infrastructure/di/container'
 import { toLineagePivotViewModel } from '@/presentation/graph/family-graph-view-models'
@@ -18,19 +18,14 @@ type RouteParams = { readonly params: Promise<{ id: string }> }
  */
 export async function GET(request: Request, { params }: RouteParams) {
   const { id: treeId } = await params
-  const currentUser = await currentUserOrNull()
-  if (!currentUser) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 })
-
-  const allowed = await container.allowsAttempt([
-    { policy: 'graphLineageByUser', subject: currentUser.id },
-  ])
-  if (!allowed) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 })
+  const viewer = await viewerWithin('graphLineageByUser')
+  if (!viewer.ok) return viewer.response
 
   const searchParams = new URL(request.url).searchParams
   const memberId = searchParams.get('member')
   const graphResult = await container.getFamilyGraph().execute({
     treeId,
-    viewerId: currentUser.id,
+    viewerId: viewer.id,
     ...(memberId
       ? {
           lineage: {
@@ -41,16 +36,14 @@ export async function GET(request: Request, { params }: RouteParams) {
         }
       : {}),
   })
-  if (!graphResult.ok) return NextResponse.json({ error: 'not_found' }, { status: 404 })
+  if (!graphResult.ok) return notFound()
 
-  const linksResult = await container
-    .listCrossTreeLinks()
-    .execute({ treeId, viewerId: currentUser.id })
+  const linksResult = await container.listCrossTreeLinks().execute({ treeId, viewerId: viewer.id })
   const links = linksResult.ok ? linksResult.value : []
 
   const graph = toFamilyGraphViewModel(graphResult.value, configuredMemberPhotoSource(), links)
   const pivot = toLineagePivotViewModel(treeId, graphResult.value.lineage)
-  return NextResponse.json({ graph, pivot }, { headers: { 'Cache-Control': 'no-store' } })
+  return fresh({ graph, pivot })
 }
 
 function generations(searchParams: URLSearchParams, key: 'up' | 'down'): number {

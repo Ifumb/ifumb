@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MEMBER_TEXT_LIMITS } from '@/core/entities/member'
-import {
-  CREATE_MEMBER_ERRORS,
-  UPDATE_MEMBER_ERRORS,
-} from '@/presentation/errors/member-error-messages'
+import { CREATE_MEMBER_ERRORS, UPDATE_MEMBER_ERRORS } from '@/presentation/messages/member-messages'
 import {
   MEMBER_FORM_ENTRIES,
   MEMBER_FORM_FIELDS,

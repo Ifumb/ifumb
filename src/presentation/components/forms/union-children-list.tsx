@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { useActionState } from 'react'
+import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
-import { StatusMessage } from '@/presentation/components/forms/status-message'
 import { Button } from '@/presentation/components/ui/button'
 import type { FormAction } from '@/presentation/forms/form-action'
 import { INITIAL_FORM_STATE } from '@/presentation/forms/form-state'
@@ -15,15 +15,15 @@ type UnionChildrenListProps = Readonly<{
 }>
 
 /**
- * The children of a union, each with a button unlinking it. One form holds every button, so the
- * outcome is announced in a status region that stays on the page when the child's row goes away.
+ * The children of a union, each with a button unlinking it. One form holds every button, and the
+ * outcome is announced by a toast, which stays on the page when the child's row goes away.
  */
 export function UnionChildrenList({ removeAction, childLinks }: UnionChildrenListProps) {
   const [state, formAction, pending] = useActionState(removeAction, INITIAL_FORM_STATE)
+  useActionToasts(state, SUCCESS_ONLY)
   return (
     <form action={formAction} className="space-y-3">
       <FormErrorSummary state={state} fields={[]} />
-      <StatusMessage message={state.status === 'success' ? state.message : undefined} />
       {childLinks.length === 0 ? (
         <p>Aucun enfant rattaché.</p>
       ) : (

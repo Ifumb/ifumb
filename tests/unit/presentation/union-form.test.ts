@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { UnionPage } from '@/core/use-cases/get-union'
 import type { MemberSummary } from '@/core/use-cases/member-views'
 import type { UnionDetails } from '@/core/use-cases/union-views'
-import {
-  ADD_UNION_CHILD_ERRORS,
-  UPDATE_UNION_ERRORS,
-} from '@/presentation/errors/union-error-messages'
+import { ADD_UNION_CHILD_ERRORS, UPDATE_UNION_ERRORS } from '@/presentation/messages/union-messages'
 import {
   memberOption,
   newUnionValues,

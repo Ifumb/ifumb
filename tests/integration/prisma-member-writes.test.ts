@@ -18,7 +18,7 @@ import { SystemClock } from '@/infrastructure/system/system-clock'
 import { UuidIdGenerator } from '@/infrastructure/system/uuid-id-generator'
 import { InMemoryPhotoStorage } from '@/infrastructure/storage/in-memory-photo-storage'
 import { dateOf } from '@tests/support/family-fixtures'
-import { RecordingPendingChangeAlertMailer } from '@tests/support/fakes'
+import { RecordingLogger, RecordingPendingChangeAlertMailer } from '@tests/support/fakes'
 import { memberInput } from '@tests/support/member-inputs'
 import { JPEG_BYTES } from '@tests/support/photo-bytes'
 import { FakePhotoProcessor } from '@tests/support/photo-doubles'
@@ -33,6 +33,7 @@ const deps = {
   users: new PrismaUserRepository(prisma),
   pendingChanges: new PrismaPendingChangeReader(prisma),
   mailer: new RecordingPendingChangeAlertMailer(),
+  logger: new RecordingLogger(),
   ids: new UuidIdGenerator(),
   clock: new SystemClock(),
   storage: null,

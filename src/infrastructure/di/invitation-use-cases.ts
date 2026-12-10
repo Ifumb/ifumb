@@ -8,6 +8,7 @@ import type { FamilyReader } from '@/core/use-cases/ports/family-reader'
 import type { IdGenerator } from '@/core/use-cases/ports/id-generator'
 import type { InvitationMailer } from '@/core/use-cases/ports/invitation-mailer'
 import type { InvitationReader } from '@/core/use-cases/ports/invitation-reader'
+import type { Logger } from '@/core/use-cases/ports/logger'
 import type { MemberClaimReader } from '@/core/use-cases/ports/member-claim-reader'
 import type { TokenGenerator } from '@/core/use-cases/ports/token-generator'
 import type { TreeReader } from '@/core/use-cases/ports/tree-reader'
@@ -29,6 +30,7 @@ export type InvitationWriteDeps = {
   readonly tokens: TokenGenerator
   readonly clock: Clock
   readonly mailer: InvitationMailer
+  readonly logger: Logger
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MEMBER_PHOTO_MAX_BYTES } from '@/core/entities/member-photo'
-import { CHANGE_MEMBER_PHOTO_ERRORS } from '@/presentation/errors/member-photo-messages'
+import { CHANGE_MEMBER_PHOTO_ERRORS } from '@/presentation/messages/member-photo-messages'
 import { formatAuditValue } from '@/presentation/formatting/audit-value-format'
 import { AUDIT_FIELD_LABELS } from '@/presentation/labels/audit-labels'
 import { toPortrait } from '@/presentation/mappers/portrait'

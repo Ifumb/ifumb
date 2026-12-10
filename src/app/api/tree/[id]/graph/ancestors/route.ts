@@ -1,6 +1,6 @@
 import 'server-only'
-import { NextResponse } from 'next/server'
-import { currentUserOrNull } from '@/infrastructure/auth/current-user'
+import { viewerWithin } from '@/app/api/api-guards'
+import { fresh, notFound, refused } from '@/app/api/api-responses'
 import { container } from '@/infrastructure/di/container'
 import { toCommonAncestorsViewModel } from '@/presentation/mappers/common-ancestors-view-models'
 
@@ -13,26 +13,18 @@ type RouteParams = { readonly params: Promise<{ id: string }> }
  */
 export async function GET(request: Request, { params }: RouteParams) {
   const { id: treeId } = await params
-  const currentUser = await currentUserOrNull()
-  if (!currentUser) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 })
-
-  const allowed = await container.allowsAttempt([
-    { policy: 'graphAncestorsByUser', subject: currentUser.id },
-  ])
-  if (!allowed) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 })
+  const viewer = await viewerWithin('graphAncestorsByUser')
+  if (!viewer.ok) return viewer.response
 
   const searchParams = new URL(request.url).searchParams
   const firstId = searchParams.get('first')
   const secondId = searchParams.get('second')
-  if (!firstId || !secondId) return NextResponse.json({ error: 'missing_member' }, { status: 400 })
+  if (!firstId || !secondId) return refused('missing_member', 400)
 
   const result = await container
     .findCommonAncestors()
-    .execute({ treeId, viewerId: currentUser.id, firstId, secondId })
-  if (!result.ok) return NextResponse.json({ error: 'not_found' }, { status: 404 })
+    .execute({ treeId, viewerId: viewer.id, firstId, secondId })
+  if (!result.ok) return notFound()
 
-  return NextResponse.json(
-    { result: toCommonAncestorsViewModel(treeId, result.value) },
-    { headers: { 'Cache-Control': 'no-store' } },
-  )
+  return fresh({ result: toCommonAncestorsViewModel(treeId, result.value) })
 }

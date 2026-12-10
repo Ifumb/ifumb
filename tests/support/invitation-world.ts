@@ -6,6 +6,7 @@ import { InMemoryUserRepository } from '@/infrastructure/persistence/in-memory/i
 import {
   FixedClock,
   RecordingInvitationMailer,
+  RecordingLogger,
   SequentialIdGenerator,
   SequentialTokenGenerator,
 } from '@tests/support/fakes'
@@ -33,15 +34,17 @@ export function invitationWorld() {
     }),
   )
   const mailer = new RecordingInvitationMailer()
+  const logger = new RecordingLogger()
   const deps = () => ({
     trees,
     invitations,
     users,
     unitOfWork,
     mailer,
+    logger,
     ids: new SequentialIdGenerator(),
     tokens: new SequentialTokenGenerator(),
     clock: new FixedClock(INVITATIONS_NOW),
   })
-  return { trees, invitations, users, unitOfWork, mailer, deps }
+  return { trees, invitations, users, unitOfWork, mailer, logger, deps }
 }
