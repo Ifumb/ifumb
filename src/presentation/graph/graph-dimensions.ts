@@ -4,6 +4,22 @@ import type { GraphNodeData } from '@/presentation/graph/family-graph-types'
 export const MEMBER_NODE_SIZE = { width: 168, height: 136 } as const
 export const UNION_NODE_SIZE = { width: 48, height: 48 } as const
 
+/**
+ * The horizontal bars that join a union to its parents (above it) and to its children (below it).
+ * Bars of different unions that would overlap are moved apart, one lane each.
+ */
+export const EDGE_BAR = {
+  /** Space kept between a bar and the card or union it runs next to. */
+  clearance: 14,
+  /** Vertical step between two lanes. */
+  laneStep: 12,
+  /** Lanes the space between two rows is sized for; more bars than that share the last one. */
+  lanes: 4,
+} as const
+
+/** Space between two rows of the layout: room for every lane, plus a clearance on each side. */
+export const RANK_GAP = 2 * EDGE_BAR.clearance + (EDGE_BAR.lanes - 1) * EDGE_BAR.laneStep
+
 /** Extra height reserved under a member card for its row of cross-tree bridge buttons (module 3.3). */
 export const BRIDGE_BUTTONS_HEIGHT = 52
 

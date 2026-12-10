@@ -9,7 +9,7 @@ import type {
   GraphEdge,
   PositionedNode,
 } from '@/presentation/graph/family-graph-types'
-import { nodeSize } from '@/presentation/graph/graph-dimensions'
+import { nodeSize, RANK_GAP } from '@/presentation/graph/graph-dimensions'
 import {
   bridgesByMemberFor,
   memberNodeId,
@@ -18,8 +18,8 @@ import {
   type UnlaidNode,
 } from '@/presentation/graph/family-graph-view-models'
 
-// Spacing carried over from the legacy layout (top to bottom, generations as ranks).
-const LAYOUT_OPTIONS = { rankdir: 'TB', nodesep: 50, ranksep: 60, marginx: 40, marginy: 40 }
+// Top to bottom, generations as ranks; rows sit far enough apart for the lanes of edge-lanes.ts.
+const LAYOUT_OPTIONS = { rankdir: 'TB', nodesep: 50, ranksep: RANK_GAP, marginx: 40, marginy: 40 }
 
 export function toFamilyGraphViewModel(
   graph: FamilyGraph,

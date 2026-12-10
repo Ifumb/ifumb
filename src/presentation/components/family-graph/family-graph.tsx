@@ -8,6 +8,7 @@ import {
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
+  type EdgeTypes,
   type NodeTypes,
   type ReactFlowProps,
 } from '@xyflow/react'
@@ -22,6 +23,7 @@ import { GraphStatus } from '@/presentation/components/family-graph/graph-status
 import { GraphToolbar } from '@/presentation/components/family-graph/graph-toolbar'
 import { GraphToolEmphasisProvider } from '@/presentation/components/family-graph/graph-tool-emphasis-context'
 import { GraphToolsToggle } from '@/presentation/components/family-graph/graph-tools-toggle'
+import { FamilyEdge } from '@/presentation/components/family-graph/family-edge'
 import { MemberNode } from '@/presentation/components/family-graph/member-node'
 import { PivotBanner } from '@/presentation/components/family-graph/pivot-banner'
 import { PivotProvider } from '@/presentation/components/family-graph/pivot-context'
@@ -29,10 +31,11 @@ import { UnionNode } from '@/presentation/components/family-graph/union-node'
 import { useCrossTreeBranches } from '@/presentation/components/family-graph/use-cross-tree-branches'
 import { useGraphCentring } from '@/presentation/components/family-graph/use-graph-centring'
 import { usePivot } from '@/presentation/components/family-graph/use-pivot'
-import { useFlowNodes, toFlowEdge, type NodeSets } from './flow-nodes'
+import { useFlowEdges, useFlowNodes, type NodeSets } from './flow-nodes'
 import { filterOptions, NO_FILTERS, visibleNodeIds } from '@/presentation/graph/graph-filters'
 
 const NODE_TYPES: NodeTypes = { member: MemberNode, union: UnionNode }
+const EDGE_TYPES: EdgeTypes = { family: FamilyEdge }
 
 const ARIA_LABELS = {
   'controls.ariaLabel': 'Contrôles du graphe',
@@ -46,6 +49,7 @@ const BACKGROUND_DOT_COLOR = 'var(--color-earth-sand)'
 // reason: déplacer les nœuds ajuste seulement la vue locale ; les relations restent immuables.
 const FLOW_PROPS = {
   nodeTypes: NODE_TYPES,
+  edgeTypes: EDGE_TYPES,
   fitView: true,
   minZoom: 0.1,
   nodesDraggable: false,
@@ -154,16 +158,17 @@ function GraphCanvas({ graph, visible, inFocus }: GraphCanvasProps) {
   const [locked, setLocked] = useState(false)
   const layout = useGraphPositions()
   const nodes = useFlowNodes(graph, visible, inFocus)
-  const edges = useMemo(() => graph.edges.map(toFlowEdge), [graph.edges])
+  const drawn = useMemo(
+    () => nodes.map((node) => ({ ...node, position: layout.positions[node.id] ?? node.position })),
+    [nodes, layout.positions],
+  )
+  const edges = useFlowEdges(graph.edges, drawn)
   const [openingFit, frameOnMount] = useOpeningFit(graph.nodes)
 
   return (
     <div ref={frameOnMount} className="graph-canvas">
       <ReactFlow
-        nodes={nodes.map((node) => ({
-          ...node,
-          position: layout.positions[node.id] ?? node.position,
-        }))}
+        nodes={drawn}
         edges={edges}
         {...FLOW_PROPS}
         fitViewOptions={openingFit}
