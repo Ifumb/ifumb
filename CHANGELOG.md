@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.6...ifumb-v0.1.7) (2026-12-10)
+
+
+### Bug Fixes
+
+* **graph:** give each union its own bar so edges no longer merge ([9308740](https://github.com/Ifumb/ifumb/commit/9308740f56ff5024346618ead4a8797641d3a79f))
+
 ## [0.1.6](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.5...ifumb-v0.1.6) (2026-12-10)
 
 
