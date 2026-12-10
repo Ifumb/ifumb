@@ -55,7 +55,7 @@ function UnionHeader({ union }: Readonly<{ union: UnionPageViewModel }>) {
 
 function ManagementLinks({ management }: Readonly<{ management: UnionManagementViewModel }>) {
   return (
-    <ul className="flex flex-wrap gap-x-6 gap-y-2">
+    <ul className="link-list flex flex-wrap gap-x-6 gap-y-2">
       <li>
         <Link href={management.editHref}>Modifier l’union</Link>
       </li>
@@ -69,7 +69,7 @@ function ManagementLinks({ management }: Readonly<{ management: UnionManagementV
 function PeopleList({ union }: Readonly<{ union: UnionPageViewModel }>) {
   if (union.parents.length === 0) return <p>Aucun parent renseigné.</p>
   return (
-    <ul className="list-disc space-y-1 pl-5">
+    <ul className="link-list list-disc space-y-1 pl-5">
       {union.parents.map((parent) => (
         <li key={parent.href}>
           <Link href={parent.href}>{parent.name}</Link>

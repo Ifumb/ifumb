@@ -2,7 +2,10 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { floatingPanelPosition } from '@/presentation/components/family-graph/floating-panel-position'
+import {
+  floatingPanelPosition,
+  UNMEASURED_PANEL_POSITION,
+} from '@/presentation/components/family-graph/floating-panel-position'
 import { usePopoverDismissal } from '@/presentation/components/family-graph/use-popover-dismissal'
 import { GraphToolSelect } from '@/presentation/components/family-graph/graph-tool-select'
 import { Button } from '@/presentation/components/ui/button'
@@ -41,7 +44,7 @@ export function GraphFiltersPanel(props: GraphFiltersPanelProps) {
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ top: 0, right: 0, maxHeight: 0 })
+  const [position, setPosition] = useState(UNMEASURED_PANEL_POSITION)
   const count = activeFilterCount(props.filters)
   const close = useCallback(() => setOpen(false), [])
 
@@ -78,7 +81,7 @@ export function GraphFiltersPanel(props: GraphFiltersPanelProps) {
             ref={panelRef}
             role="region"
             aria-label="Filtres"
-            style={{ top: position.top, right: position.right, maxHeight: position.maxHeight }}
+            style={position}
             className="fixed z-30 w-60 space-y-3 overflow-y-auto rounded-xl border border-earth-sand bg-white p-4 shadow-lg"
           >
             <div className="flex items-center justify-between">

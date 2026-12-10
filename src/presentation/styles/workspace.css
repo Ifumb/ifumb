@@ -12,13 +12,13 @@
     @apply flex-1;
   }
   .tree-header-action {
-    @apply inline-flex min-h-7 items-center gap-1 rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 hover:text-brand;
+    @apply inline-flex min-h-7 items-center gap-1 rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 hover:text-brand max-md:min-h-11 max-md:min-w-11 max-md:justify-center;
   }
   .tree-body {
     @apply relative flex min-h-0 flex-1 overflow-hidden;
   }
   .tree-sidebar {
-    @apply relative z-20 flex w-10 shrink-0 flex-col border-r border-earth-sand/40 bg-white;
+    @apply relative z-20 flex w-10 shrink-0 flex-col max-md:w-12 border-r border-earth-sand/40 bg-white;
   }
   .tree-sidebar[open] {
     @apply w-64;
@@ -74,22 +74,22 @@
     @apply flex gap-2;
   }
   .graph-actions a {
-    @apply inline-flex min-h-8 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-white no-underline shadow-sm;
+    @apply inline-flex min-h-8 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-white max-md:min-h-11 no-underline shadow-sm;
   }
   .graph-centre {
     @apply flex max-w-64 items-center gap-1 rounded-lg border border-gray-300 bg-white px-2 shadow-sm;
   }
   .graph-centre input {
-    @apply min-h-8 w-56 min-w-0 rounded border-0 bg-transparent px-1 py-1 text-base md:text-xs;
+    @apply min-h-8 w-56 min-w-0 rounded border-0 max-md:min-h-11 bg-transparent px-1 py-1 text-base md:text-xs;
   }
   .graph-reset {
-    @apply flex min-h-8 items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1 text-xs text-gray-600 shadow-sm;
+    @apply flex min-h-8 items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1 text-xs text-gray-600 shadow-sm max-md:min-h-11;
   }
   .graph-centre label {
     @apply sr-only;
   }
   .graph-centre button {
-    @apply size-7 min-h-7 p-1 text-xs;
+    @apply size-7 min-h-7 p-1 text-xs max-md:size-11;
   }
   .graph-tools-toggle {
     @apply absolute right-4 top-4 z-20 flex max-h-[calc(100%-4rem)] max-w-[calc(100%-2rem)] flex-col items-end gap-2 overflow-y-auto;
@@ -99,6 +99,10 @@
   }
   .graph-side-tools {
     @apply flex flex-col items-end gap-2;
+  }
+  /* Each analysis panel styles its own buttons; on a phone they all get a finger-sized target. */
+  .graph-side-tools :is(button, a) {
+    @apply max-md:min-h-11;
   }
   .graph-mode-tools {
     @apply flex flex-col items-end gap-2;
@@ -113,7 +117,7 @@
     @apply text-base;
   }
   .graph-minimap-toggle {
-    @apply absolute bottom-8 right-3 z-10 min-h-6 rounded border border-gray-200 bg-white px-2 py-1 text-xs text-gray-600 shadow-sm;
+    @apply absolute bottom-8 right-3 z-10 min-h-6 max-md:min-h-11 rounded border border-gray-200 bg-white px-2 py-1 text-xs text-gray-600 shadow-sm;
   }
   .tree-stage .react-flow__attribution a {
     @apply inline-flex min-h-6 items-center;
@@ -144,7 +148,7 @@
       @apply right-2 top-32;
     }
     .graph-tools-toggle-button {
-      @apply flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-earth-sand bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm;
+      @apply flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-earth-sand bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm;
     }
     .graph-side-tools-collapsed {
       @apply hidden;
@@ -158,4 +162,11 @@
 /* reason: React Flow fournit cette règle hors layer ; Lucide doit rester un tracé non rempli. */
 .tree-stage .react-flow__controls-button svg.lucide {
   @apply size-4 max-h-none max-w-none fill-none;
+}
+
+/* reason: React Flow fixe la taille de ses boutons hors layer ; sur téléphone, 44 px pour le doigt. */
+@media (max-width: 767px) {
+  .tree-stage .react-flow__controls-button {
+    @apply size-11;
+  }
 }

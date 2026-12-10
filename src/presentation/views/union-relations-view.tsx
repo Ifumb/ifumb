@@ -75,7 +75,7 @@ type UnionHeadingProps = Readonly<{ href: UnionHref; typeLabel: string; datesLab
 /** The union's type and dates, linking to the union itself. */
 function UnionHeading({ href, typeLabel, datesLabel }: UnionHeadingProps) {
   return (
-    <p className="font-semibold">
+    <p className="link-list font-semibold">
       <Link href={href}>{typeLabel}</Link>
       {datesLabel && <span className="font-normal"> ({datesLabel})</span>}
     </p>

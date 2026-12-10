@@ -2,7 +2,7 @@
   @apply shrink-0 text-gray-500;
 }
 .family-graph-canvas-area > .tour-help {
-  @apply absolute bottom-4 left-14 z-10 rounded-full border border-gray-200 bg-white shadow-sm;
+  @apply absolute bottom-4 left-14 z-10 rounded-full border border-gray-200 bg-white shadow-sm max-md:left-[4.5rem];
 }
 
 /* reason: hors des layers pour surcharger le CSS non stratifié fourni par driver.js. */

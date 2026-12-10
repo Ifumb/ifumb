@@ -2,7 +2,10 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { floatingPanelPosition } from '@/presentation/components/family-graph/floating-panel-position'
+import {
+  floatingPanelPosition,
+  UNMEASURED_PANEL_POSITION,
+} from '@/presentation/components/family-graph/floating-panel-position'
 import { usePopoverDismissal } from '@/presentation/components/family-graph/use-popover-dismissal'
 import { Icon } from '@/presentation/components/ui/icon'
 import type { CrossTreeLinkItemViewModel } from '@/presentation/mappers/cross-tree-link-view-models'
@@ -43,7 +46,7 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
   const [computeError, setComputeError] = useState<string | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ top: 0, right: 0, maxHeight: 0 })
+  const [position, setPosition] = useState(UNMEASURED_PANEL_POSITION)
 
   useLayoutEffect(() => {
     if (!open || !buttonRef.current) return
@@ -140,7 +143,7 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
             ref={panelRef}
             role="region"
             aria-label="Connexions inter-arbres"
-            style={{ top: position.top, right: position.right, maxHeight: position.maxHeight }}
+            style={position}
             className="fixed z-30 w-80 space-y-3 overflow-y-auto rounded-xl border border-earth-sand bg-white p-4 shadow-lg"
           >
             <div className="flex items-center justify-between">
@@ -187,7 +190,9 @@ export function CrossTreeConnectionsPanel({ treeId }: CrossTreeConnectionsPanelP
                       <span className="font-medium text-green-700">{link.ownMemberName}</span>
                       <span className="mx-1 text-gray-600">↔</span>
                       <span className="font-medium">{link.linkedMemberName}</span>
-                      <div className="truncate text-[10px] text-gray-600">{link.linkedTreeName}</div>
+                      <div className="truncate text-[10px] text-gray-600">
+                        {link.linkedTreeName}
+                      </div>
                     </li>
                   ))}
                 </ul>

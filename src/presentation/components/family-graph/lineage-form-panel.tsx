@@ -3,7 +3,10 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import Form from 'next/form'
 import { createPortal } from 'react-dom'
-import { floatingPanelPosition } from '@/presentation/components/family-graph/floating-panel-position'
+import {
+  floatingPanelPosition,
+  UNMEASURED_PANEL_POSITION,
+} from '@/presentation/components/family-graph/floating-panel-position'
 import { GraphToolSelect } from '@/presentation/components/family-graph/graph-tool-select'
 import { usePopoverDismissal } from '@/presentation/components/family-graph/use-popover-dismissal'
 import { Button } from '@/presentation/components/ui/button'
@@ -25,7 +28,7 @@ export function LineageFormPanel({ tools }: LineageFormPanelProps) {
   const [member, setMember] = useState(tools.selected.member ?? '')
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ top: 0, right: 0, maxHeight: 0 })
+  const [position, setPosition] = useState(UNMEASURED_PANEL_POSITION)
 
   useLayoutEffect(() => {
     if (!open || !buttonRef.current) return
@@ -61,7 +64,7 @@ export function LineageFormPanel({ tools }: LineageFormPanelProps) {
             ref={panelRef}
             role="region"
             aria-label="Descendance"
-            style={{ top: position.top, right: position.right, maxHeight: position.maxHeight }}
+            style={position}
             className="fixed z-30 w-72 space-y-3 overflow-y-auto rounded-xl border border-earth-sand bg-white p-4 shadow-lg"
           >
             <div className="flex items-center justify-between">

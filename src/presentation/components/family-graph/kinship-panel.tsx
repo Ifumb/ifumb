@@ -2,7 +2,10 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { floatingPanelPosition } from '@/presentation/components/family-graph/floating-panel-position'
+import {
+  floatingPanelPosition,
+  UNMEASURED_PANEL_POSITION,
+} from '@/presentation/components/family-graph/floating-panel-position'
 import { useGraphToolEmphasis } from '@/presentation/components/family-graph/graph-tool-emphasis-context'
 import { GraphToolSelect } from '@/presentation/components/family-graph/graph-tool-select'
 import { usePopoverDismissal } from '@/presentation/components/family-graph/use-popover-dismissal'
@@ -30,7 +33,7 @@ export function KinshipPanel({ treeId, people }: KinshipPanelProps) {
   const [error, setError] = useState<string | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ top: 0, right: 0, maxHeight: 0 })
+  const [position, setPosition] = useState(UNMEASURED_PANEL_POSITION)
 
   useLayoutEffect(() => {
     if (!open || !buttonRef.current) return
@@ -108,7 +111,7 @@ export function KinshipPanel({ treeId, people }: KinshipPanelProps) {
             ref={panelRef}
             role="region"
             aria-label="Chemin de parenté"
-            style={{ top: position.top, right: position.right, maxHeight: position.maxHeight }}
+            style={position}
             className="fixed z-30 w-72 space-y-3 overflow-y-auto rounded-xl border border-earth-sand bg-white p-4 shadow-lg"
           >
             <div className="flex items-center justify-between">

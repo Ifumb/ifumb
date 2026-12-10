@@ -2,7 +2,10 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { floatingPanelPosition } from '@/presentation/components/family-graph/floating-panel-position'
+import {
+  floatingPanelPosition,
+  UNMEASURED_PANEL_POSITION,
+} from '@/presentation/components/family-graph/floating-panel-position'
 import { useGraphToolEmphasis } from '@/presentation/components/family-graph/graph-tool-emphasis-context'
 import { GraphToolSelect } from '@/presentation/components/family-graph/graph-tool-select'
 import { usePopoverDismissal } from '@/presentation/components/family-graph/use-popover-dismissal'
@@ -29,7 +32,7 @@ export function CommonAncestorsPanel({ treeId, people }: CommonAncestorsPanelPro
   const [error, setError] = useState<string | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ top: 0, right: 0, maxHeight: 0 })
+  const [position, setPosition] = useState(UNMEASURED_PANEL_POSITION)
 
   useLayoutEffect(() => {
     if (!open || !buttonRef.current) return
@@ -107,7 +110,7 @@ export function CommonAncestorsPanel({ treeId, people }: CommonAncestorsPanelPro
             ref={panelRef}
             role="region"
             aria-label="Ancêtres communs"
-            style={{ top: position.top, right: position.right, maxHeight: position.maxHeight }}
+            style={position}
             className="fixed z-30 w-72 space-y-3 overflow-y-auto rounded-xl border border-earth-sand bg-white p-4 shadow-lg"
           >
             <div className="flex items-center justify-between">
@@ -172,7 +175,10 @@ export function CommonAncestorsPanel({ treeId, people }: CommonAncestorsPanelPro
                 {result.ancestors.length > 0 && (
                   <ul aria-label="Ancêtres communs" className="space-y-1.5">
                     {result.ancestors.map((ancestor) => (
-                      <li key={ancestor.href} className="rounded-lg bg-earth-ivory px-2.5 py-2 text-xs">
+                      <li
+                        key={ancestor.href}
+                        className="rounded-lg bg-earth-ivory px-2.5 py-2 text-xs"
+                      >
                         <p className="font-semibold text-gray-800">{ancestor.name}</p>
                         <p className="text-gray-500">{ancestor.distances}</p>
                       </li>
