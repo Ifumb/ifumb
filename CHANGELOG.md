@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.5](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.4...ifumb-v0.1.5) (2026-12-10)
+
+
+### Bug Fixes
+
+* **ui:** fit the tree workspace header and members list on phones ([f80a293](https://github.com/Ifumb/ifumb/commit/f80a2938ba91a486e0c0ebe12c441bdd9d56eb84))
+* **ui:** give phone touch targets 44px ([73deac8](https://github.com/Ifumb/ifumb/commit/73deac8c36d9dafd7653a074efcde7c003258e6f))
+* **ui:** keep guided tours on visible targets on mobile ([088eaf6](https://github.com/Ifumb/ifumb/commit/088eaf6b0fc944e06c942390913a3e5f141dd9c7))
+* **ui:** replace back links with breadcrumbs and fit the member profile on phones ([a94a041](https://github.com/Ifumb/ifumb/commit/a94a0412054269293afa3472bb49b7b97f36658d))
+* **ui:** treat landscape phones as phones and fit the first graph view ([3d00baa](https://github.com/Ifumb/ifumb/commit/3d00baa5346df5ec9f888af48b6e525c7be7b673))
+* **ui:** use 16px form fields on phones to stop iOS zoom ([52cae8d](https://github.com/Ifumb/ifumb/commit/52cae8d37f120c660c8eabd3c368374b581ae497))
+
 ## [0.1.4](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.3...ifumb-v0.1.4) (2026-12-09)
 
 
