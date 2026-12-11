@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.9...ifumb-v0.1.10) (2026-12-11)
+
+
+### Features
+
+* **trees:** explain how to join a private tree and bring the visitor back to it ([465a668](https://github.com/Ifumb/ifumb/commit/465a668248aee42ec33e2d60beb129ae251daaa4))
+
 ## [0.1.9](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.8...ifumb-v0.1.9) (2026-12-10)
 
 
