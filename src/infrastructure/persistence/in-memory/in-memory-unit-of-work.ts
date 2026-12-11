@@ -31,6 +31,7 @@ type ExpiredStaleConnectionRequests = { readonly targetTreeId: string; readonly 
 type Writes = {
   insertedTrees: Tree[]
   updatedTrees: Tree[]
+  deletedTreeIds: string[]
   insertedMembers: InsertedMember[]
   updatedMembers: Member[]
   deletedMemberIds: string[]
@@ -65,6 +66,7 @@ type Writes = {
 const noWrites = (): Writes => ({
   insertedTrees: [],
   updatedTrees: [],
+  deletedTreeIds: [],
   insertedMembers: [],
   updatedMembers: [],
   deletedMemberIds: [],
@@ -114,6 +116,9 @@ export class InMemoryUnitOfWork implements UnitOfWork, Readonly<Writes> {
   }
   get updatedTrees() {
     return this.committed.updatedTrees
+  }
+  get deletedTreeIds() {
+    return this.committed.deletedTreeIds
   }
   get insertedMembers() {
     return this.committed.insertedMembers
@@ -228,6 +233,7 @@ export class InMemoryUnitOfWork implements UnitOfWork, Readonly<Writes> {
       trees: {
         insert: async (tree) => void staged.insertedTrees.push(tree),
         update: async (tree) => void staged.updatedTrees.push(tree),
+        delete: async (treeId) => void staged.deletedTreeIds.push(treeId.value),
         claimPendingAlertSlot: async (treeId, now) => this.claimAlertSlot(treeId, now),
       },
       members: {

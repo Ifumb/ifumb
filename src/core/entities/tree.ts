@@ -159,6 +159,11 @@ export function canManage(role: TreeRole): boolean {
   return role === 'OWNER'
 }
 
+/** Deleting a tree is confirmed by typing its exact name; spaces around it do not count. */
+export function confirmsTreeDeletion(tree: Tree, typed: string): boolean {
+  return typed.trim() === tree.name
+}
+
 function validDetails(input: TreeDetailsInput, id: TreeId): TreeDetails {
   const name = input.name.trim()
   const description = input.description?.trim() || null

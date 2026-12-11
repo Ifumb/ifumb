@@ -1,18 +1,21 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { updateTreeAction } from '@/app/actions/tree-actions'
 import { loadTreeOverview } from '@/app/tree/[id]/load-tree-overview'
+import { TreeManagementRefusal } from '@/app/tree/[id]/tree-management-refusal'
 import type { TreeSettings } from '@/core/use-cases/get-tree-settings'
-import type { TreeManagementError } from '@/core/use-cases/tree-management-access'
 import { requireCurrentUser } from '@/infrastructure/auth/current-user'
 import { container } from '@/infrastructure/di/container'
 import { TreeForm } from '@/presentation/components/forms/tree-form'
+import { ButtonLink } from '@/presentation/components/ui/button-link'
 import { UPDATE_TREE_SUBMIT } from '@/presentation/forms/tree-form'
-import { PrivateTreeView } from '@/presentation/views/private-tree-view'
-import { RestrictedTreeView } from '@/presentation/views/restricted-tree-view'
 import { CollaboratorBreadcrumbs } from '@/presentation/components/navigation/collaborator-breadcrumbs'
 import { treeLinkOf } from '@/presentation/navigation/breadcrumbs'
+import { treeDeletionHref } from '@/presentation/mappers/tree-deletion-view-models'
+import { TREE_DELETION_MESSAGES } from '@/presentation/messages/tree-deletion-messages'
+
+const OWNER_ONLY =
+  'Seul le propriétaire de l’arbre peut modifier son nom, sa description et sa visibilité.'
 
 type SettingsPageProps = Readonly<{ params: Promise<{ id: string }> }>
 
@@ -26,7 +29,8 @@ export default async function TreeSettingsPage({ params }: SettingsPageProps) {
   const { id } = await params
   const currentUser = await requireCurrentUser()
   const result = await container.getTreeSettings().execute({ treeId: id, viewerId: currentUser.id })
-  return result.ok ? <TreeSettings settings={result.value} /> : unmanageableTree(id, result.error)
+  if (result.ok) return <TreeSettings settings={result.value} />
+  return <TreeManagementRefusal treeId={id} error={result.error} ownerOnly={OWNER_ONLY} />
 }
 
 function TreeSettings({ settings }: Readonly<{ settings: TreeSettings }>) {
@@ -45,24 +49,25 @@ function TreeSettings({ settings }: Readonly<{ settings: TreeSettings }>) {
       <p>
         <Link href={`/tree/${id}/collaborators`}>Gérer les collaborateurs</Link>
       </p>
+      <DeleteTreeSection treeId={id} />
     </section>
   )
 }
 
-function unmanageableTree(treeId: string, error: TreeManagementError) {
-  switch (error.kind) {
-    case 'TREE_NOT_FOUND':
-      notFound()
-    case 'TREE_MANAGEMENT_FORBIDDEN':
-      return (
-        <RestrictedTreeView
-          title="Réservé au propriétaire"
-          treeHref={`/tree/${treeId}`}
-          signedIn
-          message="Seul le propriétaire de l’arbre peut modifier son nom, sa description et sa visibilité."
-        />
-      )
-    default:
-      return <PrivateTreeView treeId={treeId} signedIn />
-  }
+/** Kept apart, at the bottom, behind its own page: deleting is never one click from editing. */
+function DeleteTreeSection({ treeId }: Readonly<{ treeId: string }>) {
+  return (
+    <section
+      aria-labelledby="delete-tree-title"
+      className="space-y-3 rounded-lg border border-earth-bark/30 bg-white p-5"
+    >
+      <h2 id="delete-tree-title" className="text-xl font-semibold">
+        {TREE_DELETION_MESSAGES.settingsTitle}
+      </h2>
+      <p className="text-muted-foreground">{TREE_DELETION_MESSAGES.settingsLead}</p>
+      <ButtonLink href={treeDeletionHref(treeId)} variant="secondary">
+        {TREE_DELETION_MESSAGES.settingsLink}
+      </ButtonLink>
+    </section>
+  )
 }

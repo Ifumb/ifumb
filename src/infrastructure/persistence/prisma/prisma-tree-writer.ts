@@ -1,5 +1,6 @@
 import 'server-only'
 import type { Tree } from '@/core/entities/tree'
+import type { TreeId } from '@/core/shared/value-objects/tree-id'
 import type { TreeWriter } from '@/core/use-cases/ports/tree-writer'
 import type { Prisma, PrismaClient } from '@/infrastructure/persistence/prisma/generated/client'
 import { toTreeRow } from '@/infrastructure/persistence/prisma/mappers/tree-mapper'
@@ -21,6 +22,11 @@ export class PrismaTreeWriter implements TreeWriter {
       where: { id: tree.id.value },
       data: { name, description, visibility, updatedAt },
     })
+  }
+
+  /** reason: the schema cascades every row that belongs to the tree, so one DELETE removes them all. */
+  async delete(treeId: TreeId): Promise<void> {
+    await this.db.tree.delete({ where: { id: treeId.value } })
   }
 
   /** A single conditional UPDATE: only one of two concurrent claims can match the WHERE clause. */

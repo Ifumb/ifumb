@@ -12,7 +12,11 @@ export const ROLE_LABELS: Readonly<Record<TreeRole, string>> = {
   VIEWER: 'Lecteur',
 }
 
-/** French agreement: singular for 0 and 1, plural from 2. */
+/** French agreement: the singular form for 0 and 1, the plural one from 2. */
+export function agreeWith<T>(count: number, singular: T, plural: T): T {
+  return count > 1 ? plural : singular
+}
+
 export function memberCountLabel(count: number): string {
-  return `${count} ${count > 1 ? 'membres' : 'membre'}`
+  return `${count} ${agreeWith(count, 'membre', 'membres')}`
 }

@@ -15,12 +15,14 @@ import { ReviewAllPendingChangesUseCase } from '@/core/use-cases/review-all-pend
 import { CreateMemberUseCase } from '@/core/use-cases/create-member'
 import { CreateTreeUseCase } from '@/core/use-cases/create-tree'
 import { DeleteMemberUseCase } from '@/core/use-cases/delete-member'
+import { DeleteTreeUseCase } from '@/core/use-cases/delete-tree'
 import { ExplorePublicTreesUseCase } from '@/core/use-cases/explore-public-trees'
 import { GetPublicTreeSummaryUseCase } from '@/core/use-cases/get-public-tree-summary'
 import { ListIndexablePublicTreesUseCase } from '@/core/use-cases/list-indexable-public-trees'
 import { FindCommonAncestorsUseCase } from '@/core/use-cases/find-common-ancestors'
 import { FindKinshipUseCase } from '@/core/use-cases/find-kinship'
 import { GetFamilyGraphUseCase } from '@/core/use-cases/get-family-graph'
+import { GetTreeDeletionImpactUseCase } from '@/core/use-cases/get-tree-deletion-impact'
 import { GetTreeSettingsUseCase } from '@/core/use-cases/get-tree-settings'
 import { GetMemberFormUseCase } from '@/core/use-cases/get-member-form'
 import { GetMemberProfileUseCase } from '@/core/use-cases/get-member-profile'
@@ -284,6 +286,24 @@ export const container = {
       }),
   ),
   getTreeSettings: lazy(() => new GetTreeSettingsUseCase({ trees: trees() })),
+  getTreeDeletionImpact: lazy(
+    () =>
+      new GetTreeDeletionImpactUseCase({
+        trees: trees(),
+        families: families(),
+        invitations: invitationReader(),
+        crossTreeLinks: crossTreeLinkReader(),
+      }),
+  ),
+  deleteTree: lazy(
+    () =>
+      new DeleteTreeUseCase({
+        trees: trees(),
+        families: families(),
+        unitOfWork: unitOfWork(),
+        storage: configuredPhotoStorage(),
+      }),
+  ),
   createMember: lazy(() => new CreateMemberUseCase(treeContentWrites())),
   updateMember: lazy(() => new UpdateMemberUseCase(treeContentWrites())),
   deleteMember: lazy(() => new DeleteMemberUseCase(treeContentWrites())),

@@ -1,12 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import type { ReactNode } from 'react'
 import { SUCCESS_ONLY, useActionToasts } from '@/presentation/components/feedback/use-action-toasts'
 import { useActionState } from 'react'
-import { FieldError } from '@/presentation/components/forms/field-error'
+import { ConsentCheckbox } from '@/presentation/components/forms/consent-checkbox'
 import { FormErrorSummary } from '@/presentation/components/forms/form-error-summary'
-import { fieldId, TextField } from '@/presentation/components/forms/text-field'
+import { TextField } from '@/presentation/components/forms/text-field'
 import { Button } from '@/presentation/components/ui/button'
 import { REGISTER_FORM } from '@/presentation/forms/auth-forms'
 import type { FormAction } from '@/presentation/forms/form-action'
@@ -62,33 +61,5 @@ export function RegisterForm({ action, hiddenValues = {} }: RegisterFormProps) {
         {pending ? REGISTER_FORM.submit.pendingLabel : REGISTER_FORM.submit.label}
       </Button>
     </form>
-  )
-}
-
-type ConsentCheckboxProps = Readonly<{ name: string; label: ReactNode; error?: string }>
-
-/** A required consent checkbox (age, terms) - distinct from the optional `CheckboxField` used by
- * member forms: this one is always required and reads a validation error like `TextField`'s. */
-function ConsentCheckbox({ name, label, error }: ConsentCheckboxProps) {
-  const inputId = fieldId(name)
-  const errorId = `${inputId}-error`
-  return (
-    <div className="space-y-1">
-      <div className="flex items-start gap-2">
-        <input
-          id={inputId}
-          name={name}
-          type="checkbox"
-          required
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-          className="mt-1 size-4 shrink-0"
-        />
-        <label htmlFor={inputId} className="text-sm">
-          {label}
-        </label>
-      </div>
-      {error && <FieldError id={errorId} message={error} />}
-    </div>
   )
 }

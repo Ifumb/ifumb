@@ -1,4 +1,5 @@
 import 'server-only'
+import type { Family } from '@/core/entities/family'
 import type { PhotoStorage } from '@/core/use-cases/ports/photo-storage'
 
 /**
@@ -13,4 +14,10 @@ export async function discardPhotoFile(
 ): Promise<void> {
   if (!storage || !url) return
   await storage.remove(url).catch(() => undefined)
+}
+
+/** The photo files a family's members refer to, each once. */
+export function photoUrlsOf(family: Family): string[] {
+  const urls = family.members().map((member) => member.details.photoUrl)
+  return [...new Set(urls.filter((url): url is string => url !== null))]
 }

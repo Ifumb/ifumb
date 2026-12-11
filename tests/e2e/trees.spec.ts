@@ -115,3 +115,39 @@ test('an unknown tree shows the tree-specific not found page with a 404', async 
   await expect(page.getByRole('heading', { level: 1, name: 'Arbre introuvable' })).toBeVisible()
   await expectNoAccessibilityViolations(page)
 })
+
+test('the owner deletes a tree only after ticking the warning and typing its name', async ({
+  page,
+}) => {
+  const owner = await registerThroughUi(page)
+  const treeId = await seedTree({
+    ownerEmail: owner.email,
+    name: 'Famille Diallo',
+    visibility: 'PRIVATE',
+    memberFirstNames: ['Awa', 'Moussa'],
+  })
+
+  await page.goto(`/tree/${treeId}/settings`)
+  await page.getByRole('link', { name: 'Supprimer cet arbre…' }).click()
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Supprimer définitivement « Famille Diallo » ?' }),
+  ).toBeVisible()
+  await expect(page.getByText('2 membres, avec leurs fiches.')).toBeVisible()
+  await expectNoAccessibilityViolations(page)
+
+  const submit = page.getByRole('button', { name: 'Supprimer définitivement cet arbre' })
+  await expect(submit).toBeDisabled()
+  await page.getByLabel(/Je comprends que cet arbre/).check()
+  await page.getByLabel(/saisissez le nom de l’arbre/).fill('Famille')
+  await expect(submit).toBeDisabled()
+  await page.getByLabel(/saisissez le nom de l’arbre/).fill('Famille Diallo')
+  await expect(submit).toBeEnabled()
+  await submit.click()
+
+  await expect(page).toHaveURL(/\/dashboard/)
+  await expect(page.getByText('L’arbre a été supprimé définitivement.')).toBeVisible()
+  await expect(page.getByText('Aucun arbre généalogique pour l’instant.')).toBeVisible()
+  const response = await page.goto(`/tree/${treeId}`)
+  expect(response?.status()).toBe(404)
+})

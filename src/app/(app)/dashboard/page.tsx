@@ -2,6 +2,11 @@ import { GuidedTour } from '@/presentation/components/navigation/guided-tour'
 import type { Metadata } from 'next'
 import { requireCurrentUser } from '@/infrastructure/auth/current-user'
 import { container } from '@/infrastructure/di/container'
+import { FlashToast } from '@/presentation/components/feedback/flash-toast'
+import {
+  TREE_DELETED_PARAM,
+  treeDeletedNotice,
+} from '@/presentation/mappers/tree-deletion-view-models'
 import { toTreeViewModel } from '@/presentation/mappers/tree-view-models'
 import { CreateTreeLink, TreeListView } from '@/presentation/views/tree-list-view'
 
@@ -11,7 +16,12 @@ export const metadata: Metadata = {
 }
 
 // reason: le JSX garde ensemble la structure sémantique, ses libellés et les états de ce composant.
-export default async function DashboardPage() {
+type DashboardPageProps = Readonly<{
+  searchParams: Promise<{ [TREE_DELETED_PARAM]?: string }>
+}>
+
+export default async function DashboardPage({ searchParams }: DashboardPageProps) {
+  const deletedNotice = treeDeletedNotice((await searchParams)[TREE_DELETED_PARAM])
   const currentUser = await requireCurrentUser()
   const trees = await container.listUserTrees().execute({ userId: currentUser.id })
 
@@ -34,6 +44,7 @@ export default async function DashboardPage() {
           <CreateTreeLink />
         </div>
       </div>
+      <FlashToast message={deletedNotice} />
       <div id="tour-tree-list">
         <TreeListView trees={trees.map(toTreeViewModel)} />
       </div>
