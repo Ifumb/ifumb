@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.10...ifumb-v0.1.11) (2026-12-11)
+
+
+### Features
+
+* **trees:** let the owner delete their tree for good ([9f06b2e](https://github.com/Ifumb/ifumb/commit/9f06b2e6eb5f96443375f6d20170fc5e93707a63))
+
 ## [0.1.10](https://github.com/Ifumb/ifumb/compare/ifumb-v0.1.9...ifumb-v0.1.10) (2026-12-11)
 
 
