@@ -31,7 +31,7 @@ export default async function UnionPage({ params }: UnionPageProps) {
     if (result.error.kind === 'TREE_NOT_FOUND' || result.error.kind === 'UNION_NOT_FOUND') {
       notFound()
     }
-    return <PrivateTreeView signedIn={signedIn} />
+    return <PrivateTreeView treeId={id} signedIn={signedIn} />
   }
 
   const target = { treeId: id, unionId }

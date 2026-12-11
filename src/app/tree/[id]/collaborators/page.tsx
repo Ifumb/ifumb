@@ -62,6 +62,6 @@ function unmanageableTree(treeId: string, error: TreeManagementError) {
         />
       )
     default:
-      return <PrivateTreeView signedIn />
+      return <PrivateTreeView treeId={treeId} signedIn />
   }
 }

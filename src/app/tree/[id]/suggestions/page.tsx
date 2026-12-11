@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: SuggestionsPageProps): Promis
 export default async function SuggestionsPage({ params, searchParams }: SuggestionsPageProps) {
   const { id } = await params
   const overview = await loadTreeOverview(id)
-  if (!overview.result.ok) return unreadableTree(overview.result.error, overview.signedIn)
+  if (!overview.result.ok) return unreadableTree(id, overview.result.error, overview.signedIn)
 
   const { signedIn, result } = await loadSuggestions(id)
   if (!result.ok) return unreadableSuggestions(id, result.error, signedIn)
@@ -44,9 +44,9 @@ export default async function SuggestionsPage({ params, searchParams }: Suggesti
   )
 }
 
-function unreadableTree(error: GetTreeOverviewError, signedIn: boolean) {
+function unreadableTree(treeId: string, error: GetTreeOverviewError, signedIn: boolean) {
   if (error.kind === 'TREE_NOT_FOUND') notFound()
-  return <PrivateTreeView signedIn={signedIn} />
+  return <PrivateTreeView treeId={treeId} signedIn={signedIn} />
 }
 
 function unreadableSuggestions(treeId: string, error: TreeContributionError, signedIn: boolean) {
@@ -63,6 +63,6 @@ function unreadableSuggestions(treeId: string, error: TreeContributionError, sig
         />
       )
     default:
-      return <PrivateTreeView signedIn={signedIn} />
+      return <PrivateTreeView treeId={treeId} signedIn={signedIn} />
   }
 }

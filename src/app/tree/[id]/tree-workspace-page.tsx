@@ -31,7 +31,7 @@ export async function TreeWorkspacePage({ params, searchParams }: TreeWorkspaceP
   const { viewerId, signedIn, result } = await loadTreeOverview(id)
   if (!result.ok) {
     if (result.error.kind === 'TREE_NOT_FOUND') notFound()
-    return <PrivateTreeView signedIn={signedIn} />
+    return <PrivateTreeView treeId={id} signedIn={signedIn} />
   }
   const query = await searchParams
   const request = parseGraphView(query)
@@ -42,13 +42,13 @@ export async function TreeWorkspacePage({ params, searchParams }: TreeWorkspaceP
       loaded.graph.error.kind === 'MEMBER_NOT_FOUND'
     )
       notFound()
-    return <PrivateTreeView signedIn={signedIn} />
+    return <PrivateTreeView treeId={id} signedIn={signedIn} />
   }
   if (loaded.mode.kind !== 'none' && !loaded.mode.result.ok) notFound()
   const members = await container
     .listTreeMembers()
     .execute({ treeId: id, viewerId, query: parseMemberSearch(query) })
-  if (!members.ok) return <PrivateTreeView signedIn={signedIn} />
+  if (!members.ok) return <PrivateTreeView treeId={id} signedIn={signedIn} />
   const tree = toTreeViewModel(result.value)
   // reason: tout contributeur peut consulter les modifications en attente (seul le propriétaire les
   // approuve), donc le raccourci « Réviser » compte pour les deux, pas seulement le propriétaire.

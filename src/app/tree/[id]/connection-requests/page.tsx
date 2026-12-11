@@ -30,7 +30,7 @@ export default async function ConnectionRequestsPage({
 }: ConnectionRequestsPageProps) {
   const { id } = await params
   const overview = await loadTreeOverview(id)
-  if (!overview.result.ok) return unreadableTree(overview.result.error, overview.signedIn)
+  if (!overview.result.ok) return unreadableTree(id, overview.result.error, overview.signedIn)
 
   const { signedIn, result } = await loadConnectionRequests(id)
   if (!result.ok) return unreadableConnectionRequests(id, result.error, signedIn)
@@ -47,9 +47,9 @@ export default async function ConnectionRequestsPage({
   )
 }
 
-function unreadableTree(error: GetTreeOverviewError, signedIn: boolean) {
+function unreadableTree(treeId: string, error: GetTreeOverviewError, signedIn: boolean) {
   if (error.kind === 'TREE_NOT_FOUND') notFound()
-  return <PrivateTreeView signedIn={signedIn} />
+  return <PrivateTreeView treeId={treeId} signedIn={signedIn} />
 }
 
 function unreadableConnectionRequests(
@@ -70,6 +70,6 @@ function unreadableConnectionRequests(
         />
       )
     default:
-      return <PrivateTreeView signedIn={signedIn} />
+      return <PrivateTreeView treeId={treeId} signedIn={signedIn} />
   }
 }

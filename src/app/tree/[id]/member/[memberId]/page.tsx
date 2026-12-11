@@ -62,5 +62,5 @@ export default async function MemberPage({ params }: MemberPageProps) {
     )
   }
   if (NOT_FOUND_KINDS.has(result.error.kind)) notFound()
-  return <PrivateTreeView signedIn={signedIn} />
+  return <PrivateTreeView treeId={id} signedIn={signedIn} />
 }

@@ -98,7 +98,7 @@ test('the graph of a private tree stays private, and an unknown tree is a 404', 
 
   await visitor.goto(`/tree/${treeId}/graph`)
   await expect(
-    visitor.getByRole('heading', { level: 1, name: 'Cet arbre est privé' }),
+    visitor.getByRole('heading', { level: 1, name: 'Cet arbre de famille est privé' }),
   ).toBeVisible()
   await expect(visitor.getByText('Moussa')).toHaveCount(0)
   expect((await visitor.goto('/tree/unknown-tree/graph'))?.status()).toBe(404)

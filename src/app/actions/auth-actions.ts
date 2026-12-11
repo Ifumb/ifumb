@@ -73,6 +73,15 @@ export async function logoutAction(): Promise<void> {
 }
 
 /**
+ * Signs out, then offers to sign in again with another account and come back where the visitor
+ * was — for a tree whose invitation went to a different address.
+ */
+export async function switchAccountAction(formData: FormData): Promise<void> {
+  const target = safeRedirectTarget(textEntry(formData, 'redirect'))
+  await signOut({ redirectTo: target ? `/login?redirect=${encodeURIComponent(target)}` : '/login' })
+}
+
+/**
  * Where a redirect from an invitation link sends the visitor back to, once signed in.
  * reason: this path comes from a query parameter, not from the app's own static routes, so it can
  * never be checked against the typed-routes registry the way a literal `href` is — `Route` here is

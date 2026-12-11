@@ -27,6 +27,6 @@ export function MemberWriteRefusal({ treeId, error }: MemberWriteRefusalProps) {
     case 'MEMBER_MANAGEMENT_FORBIDDEN':
       return <RestrictedTreeView {...REFUSALS[error.kind]} treeHref={`/tree/${treeId}`} signedIn />
     default:
-      return <PrivateTreeView signedIn />
+      return <PrivateTreeView treeId={treeId} signedIn />
   }
 }

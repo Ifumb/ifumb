@@ -70,9 +70,16 @@ test('a private tree asks an anonymous visitor to sign in, without revealing its
   await visitor.goto(`/tree/${treeId}`)
 
   await expect(
-    visitor.getByRole('heading', { level: 1, name: 'Cet arbre est privé' }),
+    visitor.getByRole('heading', { level: 1, name: 'Cet arbre de famille est privé' }),
   ).toBeVisible()
-  await expect(visitor.getByRole('main').getByRole('link', { name: 'Se connecter' })).toBeVisible()
+  const signIn = visitor.getByRole('main').getByRole('link', { name: 'Se connecter' })
+  await expect(signIn).toHaveAttribute(
+    'href',
+    `/login?redirect=${encodeURIComponent(`/tree/${treeId}`)}`,
+  )
+  await expect(
+    visitor.getByRole('main').getByRole('link', { name: 'Créer un compte' }),
+  ).toBeVisible()
   await expect(visitor).toHaveTitle(/Arbre privé/)
   await expect(visitor.getByText('Famille secrète')).toHaveCount(0)
   await expectNoAccessibilityViolations(visitor)
@@ -93,10 +100,11 @@ test('a private tree is refused to another signed-in account', async ({ page, br
   await stranger.goto(`/tree/${treeId}`)
 
   await expect(
-    stranger.getByRole('heading', { level: 1, name: 'Cet arbre est privé' }),
+    stranger.getByRole('heading', { level: 1, name: 'Cet arbre de famille est privé' }),
   ).toBeVisible()
   await expect(stranger.getByRole('link', { name: 'Se connecter' })).toHaveCount(0)
   await expect(stranger.getByRole('link', { name: 'Revenir à mes arbres' })).toBeVisible()
+  await expect(stranger.getByRole('button', { name: 'Changer de compte' })).toBeVisible()
   await strangerContext.close()
 })
 

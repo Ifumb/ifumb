@@ -203,7 +203,7 @@ test('a private tree names nobody through the tools, and unknown members are a 4
 
   await visitor.goto(`/tree/${treeId}/graph?view=kinship&a=${ids.moussa}&b=${ids.awa}`)
   await expect(
-    visitor.getByRole('heading', { level: 1, name: 'Cet arbre est privé' }),
+    visitor.getByRole('heading', { level: 1, name: 'Cet arbre de famille est privé' }),
   ).toBeVisible()
   await expect(visitor.getByText('Moussa')).toHaveCount(0)
   await visitorContext.close()

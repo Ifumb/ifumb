@@ -63,6 +63,6 @@ function memberCreationRefused(treeId: string, error: GetTreeOverviewError) {
         />
       )
     default:
-      return <PrivateTreeView signedIn />
+      return <PrivateTreeView treeId={treeId} signedIn />
   }
 }

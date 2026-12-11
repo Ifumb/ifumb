@@ -90,7 +90,7 @@ test('a member of a private tree is never named to an anonymous visitor', async 
   await visitor.goto(`/tree/${treeId}/member/${awa}`)
 
   await expect(
-    visitor.getByRole('heading', { level: 1, name: 'Cet arbre est privé' }),
+    visitor.getByRole('heading', { level: 1, name: 'Cet arbre de famille est privé' }),
   ).toBeVisible()
   await expect(visitor).toHaveTitle(/Arbre privé/)
   await expect(visitor.getByText('Awa')).toHaveCount(0)

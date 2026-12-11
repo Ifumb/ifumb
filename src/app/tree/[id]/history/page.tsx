@@ -50,6 +50,6 @@ function unreadableHistory(treeId: string, error: GetAuditLogError, signedIn: bo
         />
       )
     default:
-      return <PrivateTreeView signedIn={signedIn} />
+      return <PrivateTreeView treeId={treeId} signedIn={signedIn} />
   }
 }

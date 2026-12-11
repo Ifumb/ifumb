@@ -128,7 +128,7 @@ test('editors read the history, viewers and anonymous visitors do not', async ({
   const anonymous = await anonymousContext.newPage()
   await anonymous.goto(`/tree/${treeId}/history`)
   await expect(
-    anonymous.getByRole('heading', { level: 1, name: 'Cet arbre est privé' }),
+    anonymous.getByRole('heading', { level: 1, name: 'Cet arbre de famille est privé' }),
   ).toBeVisible()
   await anonymousContext.close()
 })

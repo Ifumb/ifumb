@@ -16,7 +16,7 @@ export default async function RejectAllPage({ params }: RejectAllPageProps) {
 
   if (!result.ok) {
     if (result.error.kind === 'TREE_NOT_FOUND') notFound()
-    return <PrivateTreeView signedIn={signedIn} />
+    return <PrivateTreeView treeId={id} signedIn={signedIn} />
   }
   if (!result.value.canReview) {
     return (

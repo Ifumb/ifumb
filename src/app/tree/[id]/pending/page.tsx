@@ -62,6 +62,6 @@ function unreadablePendingChanges(
         />
       )
     default:
-      return <PrivateTreeView signedIn={signedIn} />
+      return <PrivateTreeView treeId={treeId} signedIn={signedIn} />
   }
 }

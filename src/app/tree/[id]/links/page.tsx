@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: LinksPageProps): Promise<Meta
 export default async function LinksPage({ params }: LinksPageProps) {
   const { id } = await params
   const overview = await loadTreeOverview(id)
-  if (!overview.result.ok) return unreadableTree(overview.result.error, overview.signedIn)
+  if (!overview.result.ok) return unreadableTree(id, overview.result.error, overview.signedIn)
 
   const { result } = await loadCrossTreeLinks(id)
   // reason: access was granted a moment earlier by `loadTreeOverview`, and `ListCrossTreeLinksUseCase`
@@ -37,7 +37,7 @@ export default async function LinksPage({ params }: LinksPageProps) {
   )
 }
 
-function unreadableTree(error: GetTreeOverviewError, signedIn: boolean) {
+function unreadableTree(treeId: string, error: GetTreeOverviewError, signedIn: boolean) {
   if (error.kind === 'TREE_NOT_FOUND') notFound()
-  return <PrivateTreeView signedIn={signedIn} />
+  return <PrivateTreeView treeId={treeId} signedIn={signedIn} />
 }

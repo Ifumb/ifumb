@@ -21,6 +21,6 @@ export function UnionWriteRefusal({ treeId, error }: UnionWriteRefusalProps) {
         />
       )
     default:
-      return <PrivateTreeView signedIn />
+      return <PrivateTreeView treeId={treeId} signedIn />
   }
 }
